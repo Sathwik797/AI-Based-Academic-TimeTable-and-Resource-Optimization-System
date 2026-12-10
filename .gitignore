@@ -1,0 +1,43 @@
+# Local databases, journals, backups, and test artifacts
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+.backups/
+.test-artifacts/
+*.log
+
+# Credentials and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.venv/
+venv/
+env/
+.codex/
+
+# Python and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.ruff_cache/
+
+# Frontend dependencies and generated bundles
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+
+# OS/editor local files
+.DS_Store
+Thumbs.db
+*.swp

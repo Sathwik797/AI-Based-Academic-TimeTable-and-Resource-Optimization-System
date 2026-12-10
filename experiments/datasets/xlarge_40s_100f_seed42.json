@@ -1,0 +1,1209 @@
+{
+  "dataset_id": "xlarge_40s_100f_seed42",
+  "scale_key": "xlarge_40s_100f",
+  "seed": 42,
+  "counts": {
+    "departments": 5,
+    "sections": 40,
+    "batches": 80,
+    "faculty": 100,
+    "laboratories": 16,
+    "subjects": 6,
+    "assignments": 320
+  },
+  "time_config": {
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "periods_per_day": 7,
+    "break_periods": [
+      3
+    ]
+  },
+  "sections": [
+    {
+      "id": "SEC_CSE_2_01",
+      "department_id": "DEP_CSE",
+      "name": "CSE Y2-1",
+      "fixed_classroom_id": "CR_001",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_ECE_2_02",
+      "department_id": "DEP_ECE",
+      "name": "ECE Y2-2",
+      "fixed_classroom_id": "CR_002",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_IT_2_03",
+      "department_id": "DEP_IT",
+      "name": "IT Y2-3",
+      "fixed_classroom_id": "CR_003",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_EEE_2_04",
+      "department_id": "DEP_EEE",
+      "name": "EEE Y2-4",
+      "fixed_classroom_id": "CR_004",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_MECH_2_05",
+      "department_id": "DEP_MECH",
+      "name": "MECH Y2-5",
+      "fixed_classroom_id": "CR_005",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_CSE_3_06",
+      "department_id": "DEP_CSE",
+      "name": "CSE Y3-6",
+      "fixed_classroom_id": "CR_006",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_ECE_3_07",
+      "department_id": "DEP_ECE",
+      "name": "ECE Y3-7",
+      "fixed_classroom_id": "CR_007",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_IT_3_08",
+      "department_id": "DEP_IT",
+      "name": "IT Y3-8",
+      "fixed_classroom_id": "CR_008",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_EEE_3_09",
+      "department_id": "DEP_EEE",
+      "name": "EEE Y3-9",
+      "fixed_classroom_id": "CR_009",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_MECH_3_10",
+      "department_id": "DEP_MECH",
+      "name": "MECH Y3-10",
+      "fixed_classroom_id": "CR_010",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_CSE_2_11",
+      "department_id": "DEP_CSE",
+      "name": "CSE Y2-11",
+      "fixed_classroom_id": "CR_011",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_ECE_2_12",
+      "department_id": "DEP_ECE",
+      "name": "ECE Y2-12",
+      "fixed_classroom_id": "CR_012",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_IT_2_13",
+      "department_id": "DEP_IT",
+      "name": "IT Y2-13",
+      "fixed_classroom_id": "CR_013",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_EEE_2_14",
+      "department_id": "DEP_EEE",
+      "name": "EEE Y2-14",
+      "fixed_classroom_id": "CR_014",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_MECH_2_15",
+      "department_id": "DEP_MECH",
+      "name": "MECH Y2-15",
+      "fixed_classroom_id": "CR_015",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_CSE_3_16",
+      "department_id": "DEP_CSE",
+      "name": "CSE Y3-16",
+      "fixed_classroom_id": "CR_016",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_ECE_3_17",
+      "department_id": "DEP_ECE",
+      "name": "ECE Y3-17",
+      "fixed_classroom_id": "CR_017",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_IT_3_18",
+      "department_id": "DEP_IT",
+      "name": "IT Y3-18",
+      "fixed_classroom_id": "CR_018",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_EEE_3_19",
+      "department_id": "DEP_EEE",
+      "name": "EEE Y3-19",
+      "fixed_classroom_id": "CR_019",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_MECH_3_20",
+      "department_id": "DEP_MECH",
+      "name": "MECH Y3-20",
+      "fixed_classroom_id": "CR_020",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_CSE_2_21",
+      "department_id": "DEP_CSE",
+      "name": "CSE Y2-21",
+      "fixed_classroom_id": "CR_021",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_ECE_2_22",
+      "department_id": "DEP_ECE",
+      "name": "ECE Y2-22",
+      "fixed_classroom_id": "CR_022",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_IT_2_23",
+      "department_id": "DEP_IT",
+      "name": "IT Y2-23",
+      "fixed_classroom_id": "CR_023",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_EEE_2_24",
+      "department_id": "DEP_EEE",
+      "name": "EEE Y2-24",
+      "fixed_classroom_id": "CR_024",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_MECH_2_25",
+      "department_id": "DEP_MECH",
+      "name": "MECH Y2-25",
+      "fixed_classroom_id": "CR_025",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_CSE_3_26",
+      "department_id": "DEP_CSE",
+      "name": "CSE Y3-26",
+      "fixed_classroom_id": "CR_026",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_ECE_3_27",
+      "department_id": "DEP_ECE",
+      "name": "ECE Y3-27",
+      "fixed_classroom_id": "CR_027",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_IT_3_28",
+      "department_id": "DEP_IT",
+      "name": "IT Y3-28",
+      "fixed_classroom_id": "CR_028",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_EEE_3_29",
+      "department_id": "DEP_EEE",
+      "name": "EEE Y3-29",
+      "fixed_classroom_id": "CR_029",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_MECH_3_30",
+      "department_id": "DEP_MECH",
+      "name": "MECH Y3-30",
+      "fixed_classroom_id": "CR_030",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_CSE_2_31",
+      "department_id": "DEP_CSE",
+      "name": "CSE Y2-31",
+      "fixed_classroom_id": "CR_031",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_ECE_2_32",
+      "department_id": "DEP_ECE",
+      "name": "ECE Y2-32",
+      "fixed_classroom_id": "CR_032",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_IT_2_33",
+      "department_id": "DEP_IT",
+      "name": "IT Y2-33",
+      "fixed_classroom_id": "CR_033",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_EEE_2_34",
+      "department_id": "DEP_EEE",
+      "name": "EEE Y2-34",
+      "fixed_classroom_id": "CR_034",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_MECH_2_35",
+      "department_id": "DEP_MECH",
+      "name": "MECH Y2-35",
+      "fixed_classroom_id": "CR_035",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_CSE_3_36",
+      "department_id": "DEP_CSE",
+      "name": "CSE Y3-36",
+      "fixed_classroom_id": "CR_036",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_ECE_3_37",
+      "department_id": "DEP_ECE",
+      "name": "ECE Y3-37",
+      "fixed_classroom_id": "CR_037",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_IT_3_38",
+      "department_id": "DEP_IT",
+      "name": "IT Y3-38",
+      "fixed_classroom_id": "CR_038",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_EEE_3_39",
+      "department_id": "DEP_EEE",
+      "name": "EEE Y3-39",
+      "fixed_classroom_id": "CR_039",
+      "student_count": 60
+    },
+    {
+      "id": "SEC_MECH_3_40",
+      "department_id": "DEP_MECH",
+      "name": "MECH Y3-40",
+      "fixed_classroom_id": "CR_040",
+      "student_count": 60
+    }
+  ],
+  "laboratories": [
+    {
+      "id": "LAB_SYS_1",
+      "name": "Systems Lab 1",
+      "lab_type": "SYSTEMS_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_SYS_2",
+      "name": "Systems Lab 2",
+      "lab_type": "SYSTEMS_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_SYS_3",
+      "name": "Systems Lab 3",
+      "lab_type": "SYSTEMS_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_SYS_4",
+      "name": "Systems Lab 4",
+      "lab_type": "SYSTEMS_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_SYS_5",
+      "name": "Systems Lab 5",
+      "lab_type": "SYSTEMS_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_SYS_6",
+      "name": "Systems Lab 6",
+      "lab_type": "SYSTEMS_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_SYS_7",
+      "name": "Systems Lab 7",
+      "lab_type": "SYSTEMS_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_SYS_8",
+      "name": "Systems Lab 8",
+      "lab_type": "SYSTEMS_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_HW_1",
+      "name": "Hardware Lab 1",
+      "lab_type": "HARDWARE_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_HW_2",
+      "name": "Hardware Lab 2",
+      "lab_type": "HARDWARE_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_HW_3",
+      "name": "Hardware Lab 3",
+      "lab_type": "HARDWARE_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_HW_4",
+      "name": "Hardware Lab 4",
+      "lab_type": "HARDWARE_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_HW_5",
+      "name": "Hardware Lab 5",
+      "lab_type": "HARDWARE_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_HW_6",
+      "name": "Hardware Lab 6",
+      "lab_type": "HARDWARE_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_HW_7",
+      "name": "Hardware Lab 7",
+      "lab_type": "HARDWARE_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_HW_8",
+      "name": "Hardware Lab 8",
+      "lab_type": "HARDWARE_LAB",
+      "capacity": 35
+    }
+  ],
+  "faculty": [
+    {
+      "id": "FAC_001",
+      "name": "Prof. Faculty-001",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_002",
+      "name": "Prof. Faculty-002",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_003",
+      "name": "Prof. Faculty-003",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_004",
+      "name": "Prof. Faculty-004",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_005",
+      "name": "Prof. Faculty-005",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_006",
+      "name": "Prof. Faculty-006",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_007",
+      "name": "Prof. Faculty-007",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_008",
+      "name": "Prof. Faculty-008",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_009",
+      "name": "Prof. Faculty-009",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_010",
+      "name": "Prof. Faculty-010",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_011",
+      "name": "Prof. Faculty-011",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_012",
+      "name": "Prof. Faculty-012",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_013",
+      "name": "Prof. Faculty-013",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_014",
+      "name": "Prof. Faculty-014",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_015",
+      "name": "Prof. Faculty-015",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_016",
+      "name": "Prof. Faculty-016",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_017",
+      "name": "Prof. Faculty-017",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_018",
+      "name": "Prof. Faculty-018",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_019",
+      "name": "Prof. Faculty-019",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_020",
+      "name": "Prof. Faculty-020",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_021",
+      "name": "Prof. Faculty-021",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_022",
+      "name": "Prof. Faculty-022",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_023",
+      "name": "Prof. Faculty-023",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_024",
+      "name": "Prof. Faculty-024",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_025",
+      "name": "Prof. Faculty-025",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_026",
+      "name": "Prof. Faculty-026",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_027",
+      "name": "Prof. Faculty-027",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_028",
+      "name": "Prof. Faculty-028",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_029",
+      "name": "Prof. Faculty-029",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_030",
+      "name": "Prof. Faculty-030",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_031",
+      "name": "Prof. Faculty-031",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_032",
+      "name": "Prof. Faculty-032",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_033",
+      "name": "Prof. Faculty-033",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_034",
+      "name": "Prof. Faculty-034",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_035",
+      "name": "Prof. Faculty-035",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_036",
+      "name": "Prof. Faculty-036",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_037",
+      "name": "Prof. Faculty-037",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_038",
+      "name": "Prof. Faculty-038",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_039",
+      "name": "Prof. Faculty-039",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_040",
+      "name": "Prof. Faculty-040",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_041",
+      "name": "Prof. Faculty-041",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_042",
+      "name": "Prof. Faculty-042",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_043",
+      "name": "Prof. Faculty-043",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_044",
+      "name": "Prof. Faculty-044",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_045",
+      "name": "Prof. Faculty-045",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_046",
+      "name": "Prof. Faculty-046",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_047",
+      "name": "Prof. Faculty-047",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_048",
+      "name": "Prof. Faculty-048",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_049",
+      "name": "Prof. Faculty-049",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_050",
+      "name": "Prof. Faculty-050",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_051",
+      "name": "Prof. Faculty-051",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_052",
+      "name": "Prof. Faculty-052",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_053",
+      "name": "Prof. Faculty-053",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_054",
+      "name": "Prof. Faculty-054",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_055",
+      "name": "Prof. Faculty-055",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_056",
+      "name": "Prof. Faculty-056",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_057",
+      "name": "Prof. Faculty-057",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_058",
+      "name": "Prof. Faculty-058",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_059",
+      "name": "Prof. Faculty-059",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_060",
+      "name": "Prof. Faculty-060",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_061",
+      "name": "Prof. Faculty-061",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_062",
+      "name": "Prof. Faculty-062",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_063",
+      "name": "Prof. Faculty-063",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_064",
+      "name": "Prof. Faculty-064",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_065",
+      "name": "Prof. Faculty-065",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_066",
+      "name": "Prof. Faculty-066",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_067",
+      "name": "Prof. Faculty-067",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_068",
+      "name": "Prof. Faculty-068",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_069",
+      "name": "Prof. Faculty-069",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_070",
+      "name": "Prof. Faculty-070",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_071",
+      "name": "Prof. Faculty-071",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_072",
+      "name": "Prof. Faculty-072",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_073",
+      "name": "Prof. Faculty-073",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_074",
+      "name": "Prof. Faculty-074",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_075",
+      "name": "Prof. Faculty-075",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_076",
+      "name": "Prof. Faculty-076",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_077",
+      "name": "Prof. Faculty-077",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_078",
+      "name": "Prof. Faculty-078",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_079",
+      "name": "Prof. Faculty-079",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_080",
+      "name": "Prof. Faculty-080",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_081",
+      "name": "Prof. Faculty-081",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_082",
+      "name": "Prof. Faculty-082",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_083",
+      "name": "Prof. Faculty-083",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_084",
+      "name": "Prof. Faculty-084",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_085",
+      "name": "Prof. Faculty-085",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_086",
+      "name": "Prof. Faculty-086",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_087",
+      "name": "Prof. Faculty-087",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_088",
+      "name": "Prof. Faculty-088",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_089",
+      "name": "Prof. Faculty-089",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_090",
+      "name": "Prof. Faculty-090",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_091",
+      "name": "Prof. Faculty-091",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_092",
+      "name": "Prof. Faculty-092",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_093",
+      "name": "Prof. Faculty-093",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_094",
+      "name": "Prof. Faculty-094",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_095",
+      "name": "Prof. Faculty-095",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_096",
+      "name": "Prof. Faculty-096",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_097",
+      "name": "Prof. Faculty-097",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_098",
+      "name": "Prof. Faculty-098",
+      "department_id": "DEP_IT",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_099",
+      "name": "Prof. Faculty-099",
+      "department_id": "DEP_EEE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_100",
+      "name": "Prof. Faculty-100",
+      "department_id": "DEP_MECH",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    }
+  ]
+}

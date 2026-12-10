@@ -1,0 +1,7 @@
+scenario,sessions_total,strict_status,strict_time_s,diag_proven_infeasible,diag_items_count,diag_categories,diag_summary,partial_status,partial_is_partial,partial_time_s,partial_scheduled_count,partial_unscheduled_count,partial_completeness_pct,partial_hard_violations
+feasible_baseline,128,OPTIMAL,23.9016,,0,,,FEASIBLE,False,26.2988,128,0,100.0,0
+infeasible_zero_labs,128,MODEL_INVALID,0.0018,False,32,LABORATORY_CONSTRAINT,Model validation failed with 32 structural input error(s).,MODEL_INVALID,False,0.0011,0,0,0.0,
+infeasible_tight_weekly_cap,128,INFEASIBLE,17.3215,True,1,TIME_CONFIGURATION,Proven infeasible: identified 1 constraint conflict(s) / bottleneck(s).,FEASIBLE,True,26.105,83,45,64.84,0
+infeasible_zero_eligibility,128,MODEL_INVALID,0.0021,False,64,FACULTY_ELIGIBILITY,Model validation failed with 64 structural input error(s).,MODEL_INVALID,False,0.001,0,0,0.0,
+infeasible_heavy_external_blocks,128,INFEASIBLE,5.2569,True,5,LABORATORY_CONSTRAINT;SECTION_CONFLICT,Proven infeasible: identified 5 constraint conflict(s) / bottleneck(s).,OPTIMAL,True,18.7487,97,31,75.78,0
+infeasible_faculty_unavailability,128,INFEASIBLE,5.759,True,23,FACULTY_AVAILABILITY;SECTION_CONFLICT,Proven infeasible: identified 23 constraint conflict(s) / bottleneck(s).,FEASIBLE,True,23.0663,48,80,37.5,0

@@ -1,0 +1,2363 @@
+{
+  "metadata": {
+    "name": "Clean Reference Dataset for Timetable Validation",
+    "description": "Supports Level 1 (1 section), Level 2 (8 sections in Year 3 across CSE+ECE), and Level 3 (10 sections across CSE Years 1-4).",
+    "test_levels": {
+      "level_1_single_section": [
+        "SEC_CSE_3A"
+      ],
+      "level_2_single_year_8_sections": [
+        "SEC_CSE_3A",
+        "SEC_CSE_3B",
+        "SEC_CSE_3C",
+        "SEC_CSE_3D",
+        "SEC_ECE_3A",
+        "SEC_ECE_3B",
+        "SEC_ECE_3C",
+        "SEC_ECE_3D"
+      ],
+      "level_3_complete_branch_cse": [
+        "SEC_CSE_1A",
+        "SEC_CSE_1B",
+        "SEC_CSE_2A",
+        "SEC_CSE_2B",
+        "SEC_CSE_3A",
+        "SEC_CSE_3B",
+        "SEC_CSE_3C",
+        "SEC_CSE_3D",
+        "SEC_CSE_4A",
+        "SEC_CSE_4B"
+      ]
+    }
+  },
+  "departments": [
+    {
+      "id": "DEP_CSE",
+      "code": "CSE",
+      "name": "Computer Science and Engineering"
+    },
+    {
+      "id": "DEP_ECE",
+      "code": "ECE",
+      "name": "Electronics and Communication Engineering"
+    }
+  ],
+  "academic_years": [
+    {
+      "id": "AY_CSE_Y1_S1",
+      "department_id": "DEP_CSE",
+      "year_number": 1,
+      "semester": 1,
+      "academic_term": "2026-2027 ODD"
+    },
+    {
+      "id": "AY_CSE_Y2_S3",
+      "department_id": "DEP_CSE",
+      "year_number": 2,
+      "semester": 3,
+      "academic_term": "2026-2027 ODD"
+    },
+    {
+      "id": "AY_CSE_Y3_S5",
+      "department_id": "DEP_CSE",
+      "year_number": 3,
+      "semester": 5,
+      "academic_term": "2026-2027 ODD"
+    },
+    {
+      "id": "AY_CSE_Y4_S7",
+      "department_id": "DEP_CSE",
+      "year_number": 4,
+      "semester": 7,
+      "academic_term": "2026-2027 ODD"
+    },
+    {
+      "id": "AY_ECE_Y3_S5",
+      "department_id": "DEP_ECE",
+      "year_number": 3,
+      "semester": 5,
+      "academic_term": "2026-2027 ODD"
+    }
+  ],
+  "classrooms": [
+    {
+      "id": "CR_101",
+      "name": "Room 101 (CSE 1A)",
+      "capacity": 60
+    },
+    {
+      "id": "CR_102",
+      "name": "Room 102 (CSE 1B)",
+      "capacity": 60
+    },
+    {
+      "id": "CR_201",
+      "name": "Room 201 (CSE 2A)",
+      "capacity": 60
+    },
+    {
+      "id": "CR_202",
+      "name": "Room 202 (CSE 2B)",
+      "capacity": 60
+    },
+    {
+      "id": "CR_301",
+      "name": "Room 301 (CSE 3A)",
+      "capacity": 60
+    },
+    {
+      "id": "CR_302",
+      "name": "Room 302 (CSE 3B)",
+      "capacity": 60
+    },
+    {
+      "id": "CR_303",
+      "name": "Room 303 (CSE 3C)",
+      "capacity": 60
+    },
+    {
+      "id": "CR_304",
+      "name": "Room 304 (CSE 3D)",
+      "capacity": 60
+    },
+    {
+      "id": "CR_401",
+      "name": "Room 401 (CSE 4A)",
+      "capacity": 60
+    },
+    {
+      "id": "CR_402",
+      "name": "Room 402 (CSE 4B)",
+      "capacity": 60
+    },
+    {
+      "id": "CR_501",
+      "name": "Room 501 (ECE 3A)",
+      "capacity": 60
+    },
+    {
+      "id": "CR_502",
+      "name": "Room 502 (ECE 3B)",
+      "capacity": 60
+    },
+    {
+      "id": "CR_503",
+      "name": "Room 503 (ECE 3C)",
+      "capacity": 60
+    },
+    {
+      "id": "CR_504",
+      "name": "Room 504 (ECE 3D)",
+      "capacity": 60
+    }
+  ],
+  "sections": [
+    {
+      "id": "SEC_CSE_1A",
+      "name": "CSE 1A",
+      "department_id": "DEP_CSE",
+      "academic_year_id": "AY_CSE_Y1_S1",
+      "student_count": 50,
+      "fixed_classroom_id": "CR_101"
+    },
+    {
+      "id": "SEC_CSE_1B",
+      "name": "CSE 1B",
+      "department_id": "DEP_CSE",
+      "academic_year_id": "AY_CSE_Y1_S1",
+      "student_count": 50,
+      "fixed_classroom_id": "CR_102"
+    },
+    {
+      "id": "SEC_CSE_2A",
+      "name": "CSE 2A",
+      "department_id": "DEP_CSE",
+      "academic_year_id": "AY_CSE_Y2_S3",
+      "student_count": 50,
+      "fixed_classroom_id": "CR_201"
+    },
+    {
+      "id": "SEC_CSE_2B",
+      "name": "CSE 2B",
+      "department_id": "DEP_CSE",
+      "academic_year_id": "AY_CSE_Y2_S3",
+      "student_count": 50,
+      "fixed_classroom_id": "CR_202"
+    },
+    {
+      "id": "SEC_CSE_3A",
+      "name": "CSE 3A",
+      "department_id": "DEP_CSE",
+      "academic_year_id": "AY_CSE_Y3_S5",
+      "student_count": 50,
+      "fixed_classroom_id": "CR_301"
+    },
+    {
+      "id": "SEC_CSE_3B",
+      "name": "CSE 3B",
+      "department_id": "DEP_CSE",
+      "academic_year_id": "AY_CSE_Y3_S5",
+      "student_count": 50,
+      "fixed_classroom_id": "CR_302"
+    },
+    {
+      "id": "SEC_CSE_3C",
+      "name": "CSE 3C",
+      "department_id": "DEP_CSE",
+      "academic_year_id": "AY_CSE_Y3_S5",
+      "student_count": 50,
+      "fixed_classroom_id": "CR_303"
+    },
+    {
+      "id": "SEC_CSE_3D",
+      "name": "CSE 3D",
+      "department_id": "DEP_CSE",
+      "academic_year_id": "AY_CSE_Y3_S5",
+      "student_count": 50,
+      "fixed_classroom_id": "CR_304"
+    },
+    {
+      "id": "SEC_CSE_4A",
+      "name": "CSE 4A",
+      "department_id": "DEP_CSE",
+      "academic_year_id": "AY_CSE_Y4_S7",
+      "student_count": 50,
+      "fixed_classroom_id": "CR_401"
+    },
+    {
+      "id": "SEC_CSE_4B",
+      "name": "CSE 4B",
+      "department_id": "DEP_CSE",
+      "academic_year_id": "AY_CSE_Y4_S7",
+      "student_count": 50,
+      "fixed_classroom_id": "CR_402"
+    },
+    {
+      "id": "SEC_ECE_3A",
+      "name": "ECE 3A",
+      "department_id": "DEP_ECE",
+      "academic_year_id": "AY_ECE_Y3_S5",
+      "student_count": 50,
+      "fixed_classroom_id": "CR_501"
+    },
+    {
+      "id": "SEC_ECE_3B",
+      "name": "ECE 3B",
+      "department_id": "DEP_ECE",
+      "academic_year_id": "AY_ECE_Y3_S5",
+      "student_count": 50,
+      "fixed_classroom_id": "CR_502"
+    },
+    {
+      "id": "SEC_ECE_3C",
+      "name": "ECE 3C",
+      "department_id": "DEP_ECE",
+      "academic_year_id": "AY_ECE_Y3_S5",
+      "student_count": 50,
+      "fixed_classroom_id": "CR_503"
+    },
+    {
+      "id": "SEC_ECE_3D",
+      "name": "ECE 3D",
+      "department_id": "DEP_ECE",
+      "academic_year_id": "AY_ECE_Y3_S5",
+      "student_count": 50,
+      "fixed_classroom_id": "CR_504"
+    }
+  ],
+  "batches": [
+    {
+      "id": "SEC_CSE_1A_B1",
+      "section_id": "SEC_CSE_1A",
+      "name": "Batch 1",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_1A_B2",
+      "section_id": "SEC_CSE_1A",
+      "name": "Batch 2",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_1B_B1",
+      "section_id": "SEC_CSE_1B",
+      "name": "Batch 1",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_1B_B2",
+      "section_id": "SEC_CSE_1B",
+      "name": "Batch 2",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_2A_B1",
+      "section_id": "SEC_CSE_2A",
+      "name": "Batch 1",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_2A_B2",
+      "section_id": "SEC_CSE_2A",
+      "name": "Batch 2",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_2B_B1",
+      "section_id": "SEC_CSE_2B",
+      "name": "Batch 1",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_2B_B2",
+      "section_id": "SEC_CSE_2B",
+      "name": "Batch 2",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_3A_B1",
+      "section_id": "SEC_CSE_3A",
+      "name": "Batch 1",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_3A_B2",
+      "section_id": "SEC_CSE_3A",
+      "name": "Batch 2",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_3B_B1",
+      "section_id": "SEC_CSE_3B",
+      "name": "Batch 1",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_3B_B2",
+      "section_id": "SEC_CSE_3B",
+      "name": "Batch 2",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_3C_B1",
+      "section_id": "SEC_CSE_3C",
+      "name": "Batch 1",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_3C_B2",
+      "section_id": "SEC_CSE_3C",
+      "name": "Batch 2",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_3D_B1",
+      "section_id": "SEC_CSE_3D",
+      "name": "Batch 1",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_3D_B2",
+      "section_id": "SEC_CSE_3D",
+      "name": "Batch 2",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_4A_B1",
+      "section_id": "SEC_CSE_4A",
+      "name": "Batch 1",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_4A_B2",
+      "section_id": "SEC_CSE_4A",
+      "name": "Batch 2",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_4B_B1",
+      "section_id": "SEC_CSE_4B",
+      "name": "Batch 1",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_CSE_4B_B2",
+      "section_id": "SEC_CSE_4B",
+      "name": "Batch 2",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_ECE_3A_B1",
+      "section_id": "SEC_ECE_3A",
+      "name": "Batch 1",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_ECE_3A_B2",
+      "section_id": "SEC_ECE_3A",
+      "name": "Batch 2",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_ECE_3B_B1",
+      "section_id": "SEC_ECE_3B",
+      "name": "Batch 1",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_ECE_3B_B2",
+      "section_id": "SEC_ECE_3B",
+      "name": "Batch 2",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_ECE_3C_B1",
+      "section_id": "SEC_ECE_3C",
+      "name": "Batch 1",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_ECE_3C_B2",
+      "section_id": "SEC_ECE_3C",
+      "name": "Batch 2",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_ECE_3D_B1",
+      "section_id": "SEC_ECE_3D",
+      "name": "Batch 1",
+      "student_count": 25
+    },
+    {
+      "id": "SEC_ECE_3D_B2",
+      "section_id": "SEC_ECE_3D",
+      "name": "Batch 2",
+      "student_count": 25
+    }
+  ],
+  "laboratories": [
+    {
+      "id": "LAB_SYS_1",
+      "name": "Systems Computing Lab 1",
+      "lab_type": "SYSTEMS_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_SYS_2",
+      "name": "Systems Computing Lab 2",
+      "lab_type": "SYSTEMS_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_SYS_3",
+      "name": "Systems Computing Lab 3",
+      "lab_type": "SYSTEMS_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_NET_1",
+      "name": "Networks & Cloud Lab 1",
+      "lab_type": "NETWORK_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_NET_2",
+      "name": "Networks & Cloud Lab 2",
+      "lab_type": "NETWORK_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_HW_1",
+      "name": "Hardware & Embedded Lab 1",
+      "lab_type": "HARDWARE_LAB",
+      "capacity": 35
+    },
+    {
+      "id": "LAB_HW_2",
+      "name": "Hardware & Embedded Lab 2",
+      "lab_type": "HARDWARE_LAB",
+      "capacity": 35
+    }
+  ],
+  "subjects": [
+    {
+      "id": "SUB_MA101",
+      "code": "MA101",
+      "name": "Engineering Mathematics I",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_MA201",
+      "code": "MA201",
+      "name": "Discrete Mathematics",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_MA301",
+      "code": "MA301",
+      "name": "Probability & Statistics",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_CS101",
+      "code": "CS101",
+      "name": "Programming in C",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_CS102",
+      "code": "CS102",
+      "name": "Digital Logic Design",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_CS103",
+      "code": "CS103",
+      "name": "Computer Organization",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_CS101L",
+      "code": "CS101L",
+      "name": "C Programming Lab",
+      "subject_type": "PRACTICAL",
+      "required_lab_type": "SYSTEMS_LAB"
+    },
+    {
+      "id": "SUB_CS102L",
+      "code": "CS102L",
+      "name": "Digital Logic Lab",
+      "subject_type": "PRACTICAL",
+      "required_lab_type": "HARDWARE_LAB"
+    },
+    {
+      "id": "SUB_CS201",
+      "code": "CS201",
+      "name": "Data Structures & Algorithms",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_CS202",
+      "code": "CS202",
+      "name": "Database Management Systems",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_CS203",
+      "code": "CS203",
+      "name": "Object Oriented Programming",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_CS201L",
+      "code": "CS201L",
+      "name": "DSA Lab",
+      "subject_type": "PRACTICAL",
+      "required_lab_type": "SYSTEMS_LAB"
+    },
+    {
+      "id": "SUB_CS202L",
+      "code": "CS202L",
+      "name": "DBMS Lab",
+      "subject_type": "PRACTICAL",
+      "required_lab_type": "SYSTEMS_LAB"
+    },
+    {
+      "id": "SUB_CS301",
+      "code": "CS301",
+      "name": "Operating Systems",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_CS302",
+      "code": "CS302",
+      "name": "Computer Networks",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_CS303",
+      "code": "CS303",
+      "name": "Software Engineering",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_CS301L",
+      "code": "CS301L",
+      "name": "Operating Systems Lab",
+      "subject_type": "PRACTICAL",
+      "required_lab_type": "SYSTEMS_LAB"
+    },
+    {
+      "id": "SUB_CS302L",
+      "code": "CS302L",
+      "name": "Computer Networks Lab",
+      "subject_type": "PRACTICAL",
+      "required_lab_type": "NETWORK_LAB"
+    },
+    {
+      "id": "SUB_CS401",
+      "code": "CS401",
+      "name": "Machine Learning",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_CS402",
+      "code": "CS402",
+      "name": "Cloud & Distributed Systems",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_CS403",
+      "code": "CS403",
+      "name": "Compiler Design",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_CS404",
+      "code": "CS404",
+      "name": "Information Security",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_CS401L",
+      "code": "CS401L",
+      "name": "Machine Learning Lab",
+      "subject_type": "PRACTICAL",
+      "required_lab_type": "SYSTEMS_LAB"
+    },
+    {
+      "id": "SUB_CS402L",
+      "code": "CS402L",
+      "name": "Cloud Systems Lab",
+      "subject_type": "PRACTICAL",
+      "required_lab_type": "NETWORK_LAB"
+    },
+    {
+      "id": "SUB_EC301",
+      "code": "EC301",
+      "name": "Digital Signal Processing",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_EC302",
+      "code": "EC302",
+      "name": "Microprocessors & Interfacing",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_EC303",
+      "code": "EC303",
+      "name": "VLSI Design",
+      "subject_type": "THEORY",
+      "required_lab_type": null
+    },
+    {
+      "id": "SUB_EC301L",
+      "code": "EC301L",
+      "name": "DSP & Embedded Lab",
+      "subject_type": "PRACTICAL",
+      "required_lab_type": "HARDWARE_LAB"
+    },
+    {
+      "id": "SUB_EC302L",
+      "code": "EC302L",
+      "name": "Microprocessors Lab",
+      "subject_type": "PRACTICAL",
+      "required_lab_type": "HARDWARE_LAB"
+    }
+  ],
+  "faculty": [
+    {
+      "id": "FAC_CSE_01",
+      "name": "Prof. CSE Faculty 01",
+      "email": "cse.fac01@college.edu",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_CSE_02",
+      "name": "Prof. CSE Faculty 02",
+      "email": "cse.fac02@college.edu",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_CSE_03",
+      "name": "Prof. CSE Faculty 03",
+      "email": "cse.fac03@college.edu",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_CSE_04",
+      "name": "Prof. CSE Faculty 04",
+      "email": "cse.fac04@college.edu",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_CSE_05",
+      "name": "Prof. CSE Faculty 05",
+      "email": "cse.fac05@college.edu",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_CSE_06",
+      "name": "Prof. CSE Faculty 06",
+      "email": "cse.fac06@college.edu",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_CSE_07",
+      "name": "Prof. CSE Faculty 07",
+      "email": "cse.fac07@college.edu",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_CSE_08",
+      "name": "Prof. CSE Faculty 08",
+      "email": "cse.fac08@college.edu",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_CSE_09",
+      "name": "Prof. CSE Faculty 09",
+      "email": "cse.fac09@college.edu",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_CSE_10",
+      "name": "Prof. CSE Faculty 10",
+      "email": "cse.fac10@college.edu",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_CSE_11",
+      "name": "Prof. CSE Faculty 11",
+      "email": "cse.fac11@college.edu",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_CSE_12",
+      "name": "Prof. CSE Faculty 12",
+      "email": "cse.fac12@college.edu",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_CSE_13",
+      "name": "Prof. CSE Faculty 13",
+      "email": "cse.fac13@college.edu",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_CSE_14",
+      "name": "Prof. CSE Faculty 14",
+      "email": "cse.fac14@college.edu",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_CSE_15",
+      "name": "Prof. CSE Faculty 15",
+      "email": "cse.fac15@college.edu",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_CSE_16",
+      "name": "Prof. CSE Faculty 16",
+      "email": "cse.fac16@college.edu",
+      "department_id": "DEP_CSE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_ECE_01",
+      "name": "Prof. ECE Faculty 01",
+      "email": "ece.fac01@college.edu",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_ECE_02",
+      "name": "Prof. ECE Faculty 02",
+      "email": "ece.fac02@college.edu",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_ECE_03",
+      "name": "Prof. ECE Faculty 03",
+      "email": "ece.fac03@college.edu",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_ECE_04",
+      "name": "Prof. ECE Faculty 04",
+      "email": "ece.fac04@college.edu",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_ECE_05",
+      "name": "Prof. ECE Faculty 05",
+      "email": "ece.fac05@college.edu",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_ECE_06",
+      "name": "Prof. ECE Faculty 06",
+      "email": "ece.fac06@college.edu",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_ECE_07",
+      "name": "Prof. ECE Faculty 07",
+      "email": "ece.fac07@college.edu",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    },
+    {
+      "id": "FAC_ECE_08",
+      "name": "Prof. ECE Faculty 08",
+      "email": "ece.fac08@college.edu",
+      "department_id": "DEP_ECE",
+      "max_daily_periods": 4,
+      "max_weekly_periods": 18,
+      "min_daily_free_periods": 1
+    }
+  ],
+  "faculty_eligibilities": [
+    {
+      "id": "ELIG_FAC_CSE_01_SUB_MA101",
+      "faculty_id": "FAC_CSE_01",
+      "subject_id": "SUB_MA101"
+    },
+    {
+      "id": "ELIG_FAC_CSE_02_SUB_MA101",
+      "faculty_id": "FAC_CSE_02",
+      "subject_id": "SUB_MA101"
+    },
+    {
+      "id": "ELIG_FAC_ECE_01_SUB_MA101",
+      "faculty_id": "FAC_ECE_01",
+      "subject_id": "SUB_MA101"
+    },
+    {
+      "id": "ELIG_FAC_CSE_01_SUB_MA201",
+      "faculty_id": "FAC_CSE_01",
+      "subject_id": "SUB_MA201"
+    },
+    {
+      "id": "ELIG_FAC_CSE_02_SUB_MA201",
+      "faculty_id": "FAC_CSE_02",
+      "subject_id": "SUB_MA201"
+    },
+    {
+      "id": "ELIG_FAC_CSE_03_SUB_MA201",
+      "faculty_id": "FAC_CSE_03",
+      "subject_id": "SUB_MA201"
+    },
+    {
+      "id": "ELIG_FAC_CSE_01_SUB_MA301",
+      "faculty_id": "FAC_CSE_01",
+      "subject_id": "SUB_MA301"
+    },
+    {
+      "id": "ELIG_FAC_CSE_03_SUB_MA301",
+      "faculty_id": "FAC_CSE_03",
+      "subject_id": "SUB_MA301"
+    },
+    {
+      "id": "ELIG_FAC_ECE_01_SUB_MA301",
+      "faculty_id": "FAC_ECE_01",
+      "subject_id": "SUB_MA301"
+    },
+    {
+      "id": "ELIG_FAC_ECE_02_SUB_MA301",
+      "faculty_id": "FAC_ECE_02",
+      "subject_id": "SUB_MA301"
+    },
+    {
+      "id": "ELIG_FAC_CSE_04_SUB_CS101",
+      "faculty_id": "FAC_CSE_04",
+      "subject_id": "SUB_CS101"
+    },
+    {
+      "id": "ELIG_FAC_CSE_05_SUB_CS101",
+      "faculty_id": "FAC_CSE_05",
+      "subject_id": "SUB_CS101"
+    },
+    {
+      "id": "ELIG_FAC_CSE_06_SUB_CS102",
+      "faculty_id": "FAC_CSE_06",
+      "subject_id": "SUB_CS102"
+    },
+    {
+      "id": "ELIG_FAC_ECE_03_SUB_CS102",
+      "faculty_id": "FAC_ECE_03",
+      "subject_id": "SUB_CS102"
+    },
+    {
+      "id": "ELIG_FAC_CSE_06_SUB_CS103",
+      "faculty_id": "FAC_CSE_06",
+      "subject_id": "SUB_CS103"
+    },
+    {
+      "id": "ELIG_FAC_CSE_07_SUB_CS103",
+      "faculty_id": "FAC_CSE_07",
+      "subject_id": "SUB_CS103"
+    },
+    {
+      "id": "ELIG_FAC_CSE_04_SUB_CS101L",
+      "faculty_id": "FAC_CSE_04",
+      "subject_id": "SUB_CS101L"
+    },
+    {
+      "id": "ELIG_FAC_CSE_05_SUB_CS101L",
+      "faculty_id": "FAC_CSE_05",
+      "subject_id": "SUB_CS101L"
+    },
+    {
+      "id": "ELIG_FAC_CSE_06_SUB_CS102L",
+      "faculty_id": "FAC_CSE_06",
+      "subject_id": "SUB_CS102L"
+    },
+    {
+      "id": "ELIG_FAC_ECE_03_SUB_CS102L",
+      "faculty_id": "FAC_ECE_03",
+      "subject_id": "SUB_CS102L"
+    },
+    {
+      "id": "ELIG_FAC_CSE_04_SUB_CS201",
+      "faculty_id": "FAC_CSE_04",
+      "subject_id": "SUB_CS201"
+    },
+    {
+      "id": "ELIG_FAC_CSE_08_SUB_CS201",
+      "faculty_id": "FAC_CSE_08",
+      "subject_id": "SUB_CS201"
+    },
+    {
+      "id": "ELIG_FAC_CSE_09_SUB_CS201",
+      "faculty_id": "FAC_CSE_09",
+      "subject_id": "SUB_CS201"
+    },
+    {
+      "id": "ELIG_FAC_CSE_09_SUB_CS202",
+      "faculty_id": "FAC_CSE_09",
+      "subject_id": "SUB_CS202"
+    },
+    {
+      "id": "ELIG_FAC_CSE_10_SUB_CS202",
+      "faculty_id": "FAC_CSE_10",
+      "subject_id": "SUB_CS202"
+    },
+    {
+      "id": "ELIG_FAC_CSE_05_SUB_CS203",
+      "faculty_id": "FAC_CSE_05",
+      "subject_id": "SUB_CS203"
+    },
+    {
+      "id": "ELIG_FAC_CSE_10_SUB_CS203",
+      "faculty_id": "FAC_CSE_10",
+      "subject_id": "SUB_CS203"
+    },
+    {
+      "id": "ELIG_FAC_CSE_04_SUB_CS201L",
+      "faculty_id": "FAC_CSE_04",
+      "subject_id": "SUB_CS201L"
+    },
+    {
+      "id": "ELIG_FAC_CSE_08_SUB_CS201L",
+      "faculty_id": "FAC_CSE_08",
+      "subject_id": "SUB_CS201L"
+    },
+    {
+      "id": "ELIG_FAC_CSE_09_SUB_CS201L",
+      "faculty_id": "FAC_CSE_09",
+      "subject_id": "SUB_CS201L"
+    },
+    {
+      "id": "ELIG_FAC_CSE_09_SUB_CS202L",
+      "faculty_id": "FAC_CSE_09",
+      "subject_id": "SUB_CS202L"
+    },
+    {
+      "id": "ELIG_FAC_CSE_10_SUB_CS202L",
+      "faculty_id": "FAC_CSE_10",
+      "subject_id": "SUB_CS202L"
+    },
+    {
+      "id": "ELIG_FAC_CSE_07_SUB_CS301",
+      "faculty_id": "FAC_CSE_07",
+      "subject_id": "SUB_CS301"
+    },
+    {
+      "id": "ELIG_FAC_CSE_11_SUB_CS301",
+      "faculty_id": "FAC_CSE_11",
+      "subject_id": "SUB_CS301"
+    },
+    {
+      "id": "ELIG_FAC_CSE_12_SUB_CS301",
+      "faculty_id": "FAC_CSE_12",
+      "subject_id": "SUB_CS301"
+    },
+    {
+      "id": "ELIG_FAC_CSE_12_SUB_CS302",
+      "faculty_id": "FAC_CSE_12",
+      "subject_id": "SUB_CS302"
+    },
+    {
+      "id": "ELIG_FAC_CSE_13_SUB_CS302",
+      "faculty_id": "FAC_CSE_13",
+      "subject_id": "SUB_CS302"
+    },
+    {
+      "id": "ELIG_FAC_ECE_04_SUB_CS302",
+      "faculty_id": "FAC_ECE_04",
+      "subject_id": "SUB_CS302"
+    },
+    {
+      "id": "ELIG_FAC_CSE_08_SUB_CS303",
+      "faculty_id": "FAC_CSE_08",
+      "subject_id": "SUB_CS303"
+    },
+    {
+      "id": "ELIG_FAC_CSE_14_SUB_CS303",
+      "faculty_id": "FAC_CSE_14",
+      "subject_id": "SUB_CS303"
+    },
+    {
+      "id": "ELIG_FAC_CSE_07_SUB_CS301L",
+      "faculty_id": "FAC_CSE_07",
+      "subject_id": "SUB_CS301L"
+    },
+    {
+      "id": "ELIG_FAC_CSE_11_SUB_CS301L",
+      "faculty_id": "FAC_CSE_11",
+      "subject_id": "SUB_CS301L"
+    },
+    {
+      "id": "ELIG_FAC_CSE_12_SUB_CS301L",
+      "faculty_id": "FAC_CSE_12",
+      "subject_id": "SUB_CS301L"
+    },
+    {
+      "id": "ELIG_FAC_CSE_12_SUB_CS302L",
+      "faculty_id": "FAC_CSE_12",
+      "subject_id": "SUB_CS302L"
+    },
+    {
+      "id": "ELIG_FAC_CSE_13_SUB_CS302L",
+      "faculty_id": "FAC_CSE_13",
+      "subject_id": "SUB_CS302L"
+    },
+    {
+      "id": "ELIG_FAC_ECE_04_SUB_CS302L",
+      "faculty_id": "FAC_ECE_04",
+      "subject_id": "SUB_CS302L"
+    },
+    {
+      "id": "ELIG_FAC_CSE_14_SUB_CS401",
+      "faculty_id": "FAC_CSE_14",
+      "subject_id": "SUB_CS401"
+    },
+    {
+      "id": "ELIG_FAC_CSE_15_SUB_CS401",
+      "faculty_id": "FAC_CSE_15",
+      "subject_id": "SUB_CS401"
+    },
+    {
+      "id": "ELIG_FAC_CSE_16_SUB_CS401",
+      "faculty_id": "FAC_CSE_16",
+      "subject_id": "SUB_CS401"
+    },
+    {
+      "id": "ELIG_FAC_CSE_11_SUB_CS402",
+      "faculty_id": "FAC_CSE_11",
+      "subject_id": "SUB_CS402"
+    },
+    {
+      "id": "ELIG_FAC_CSE_13_SUB_CS402",
+      "faculty_id": "FAC_CSE_13",
+      "subject_id": "SUB_CS402"
+    },
+    {
+      "id": "ELIG_FAC_CSE_15_SUB_CS402",
+      "faculty_id": "FAC_CSE_15",
+      "subject_id": "SUB_CS402"
+    },
+    {
+      "id": "ELIG_FAC_CSE_14_SUB_CS403",
+      "faculty_id": "FAC_CSE_14",
+      "subject_id": "SUB_CS403"
+    },
+    {
+      "id": "ELIG_FAC_CSE_16_SUB_CS403",
+      "faculty_id": "FAC_CSE_16",
+      "subject_id": "SUB_CS403"
+    },
+    {
+      "id": "ELIG_FAC_CSE_15_SUB_CS404",
+      "faculty_id": "FAC_CSE_15",
+      "subject_id": "SUB_CS404"
+    },
+    {
+      "id": "ELIG_FAC_CSE_16_SUB_CS404",
+      "faculty_id": "FAC_CSE_16",
+      "subject_id": "SUB_CS404"
+    },
+    {
+      "id": "ELIG_FAC_CSE_14_SUB_CS401L",
+      "faculty_id": "FAC_CSE_14",
+      "subject_id": "SUB_CS401L"
+    },
+    {
+      "id": "ELIG_FAC_CSE_15_SUB_CS401L",
+      "faculty_id": "FAC_CSE_15",
+      "subject_id": "SUB_CS401L"
+    },
+    {
+      "id": "ELIG_FAC_CSE_16_SUB_CS401L",
+      "faculty_id": "FAC_CSE_16",
+      "subject_id": "SUB_CS401L"
+    },
+    {
+      "id": "ELIG_FAC_CSE_11_SUB_CS402L",
+      "faculty_id": "FAC_CSE_11",
+      "subject_id": "SUB_CS402L"
+    },
+    {
+      "id": "ELIG_FAC_CSE_13_SUB_CS402L",
+      "faculty_id": "FAC_CSE_13",
+      "subject_id": "SUB_CS402L"
+    },
+    {
+      "id": "ELIG_FAC_ECE_02_SUB_EC301",
+      "faculty_id": "FAC_ECE_02",
+      "subject_id": "SUB_EC301"
+    },
+    {
+      "id": "ELIG_FAC_ECE_04_SUB_EC301",
+      "faculty_id": "FAC_ECE_04",
+      "subject_id": "SUB_EC301"
+    },
+    {
+      "id": "ELIG_FAC_ECE_05_SUB_EC301",
+      "faculty_id": "FAC_ECE_05",
+      "subject_id": "SUB_EC301"
+    },
+    {
+      "id": "ELIG_FAC_ECE_03_SUB_EC302",
+      "faculty_id": "FAC_ECE_03",
+      "subject_id": "SUB_EC302"
+    },
+    {
+      "id": "ELIG_FAC_ECE_06_SUB_EC302",
+      "faculty_id": "FAC_ECE_06",
+      "subject_id": "SUB_EC302"
+    },
+    {
+      "id": "ELIG_FAC_ECE_07_SUB_EC302",
+      "faculty_id": "FAC_ECE_07",
+      "subject_id": "SUB_EC302"
+    },
+    {
+      "id": "ELIG_FAC_ECE_05_SUB_EC303",
+      "faculty_id": "FAC_ECE_05",
+      "subject_id": "SUB_EC303"
+    },
+    {
+      "id": "ELIG_FAC_ECE_08_SUB_EC303",
+      "faculty_id": "FAC_ECE_08",
+      "subject_id": "SUB_EC303"
+    },
+    {
+      "id": "ELIG_FAC_ECE_02_SUB_EC301L",
+      "faculty_id": "FAC_ECE_02",
+      "subject_id": "SUB_EC301L"
+    },
+    {
+      "id": "ELIG_FAC_ECE_04_SUB_EC301L",
+      "faculty_id": "FAC_ECE_04",
+      "subject_id": "SUB_EC301L"
+    },
+    {
+      "id": "ELIG_FAC_ECE_05_SUB_EC301L",
+      "faculty_id": "FAC_ECE_05",
+      "subject_id": "SUB_EC301L"
+    },
+    {
+      "id": "ELIG_FAC_ECE_06_SUB_EC302L",
+      "faculty_id": "FAC_ECE_06",
+      "subject_id": "SUB_EC302L"
+    },
+    {
+      "id": "ELIG_FAC_ECE_07_SUB_EC302L",
+      "faculty_id": "FAC_ECE_07",
+      "subject_id": "SUB_EC302L"
+    },
+    {
+      "id": "ELIG_FAC_ECE_08_SUB_EC302L",
+      "faculty_id": "FAC_ECE_08",
+      "subject_id": "SUB_EC302L"
+    }
+  ],
+  "faculty_availabilities": [
+    {
+      "id": "UNAVAIL_FAC_CSE_01_d0_p0",
+      "faculty_id": "FAC_CSE_01",
+      "day": 0,
+      "period": 0,
+      "is_available": false
+    },
+    {
+      "id": "UNAVAIL_FAC_CSE_01_d0_p1",
+      "faculty_id": "FAC_CSE_01",
+      "day": 0,
+      "period": 1,
+      "is_available": false
+    },
+    {
+      "id": "UNAVAIL_FAC_CSE_11_d4_p5",
+      "faculty_id": "FAC_CSE_11",
+      "day": 4,
+      "period": 5,
+      "is_available": false
+    },
+    {
+      "id": "UNAVAIL_FAC_CSE_11_d4_p6",
+      "faculty_id": "FAC_CSE_11",
+      "day": 4,
+      "period": 6,
+      "is_available": false
+    },
+    {
+      "id": "UNAVAIL_FAC_ECE_02_d2_p4",
+      "faculty_id": "FAC_ECE_02",
+      "day": 2,
+      "period": 4,
+      "is_available": false
+    },
+    {
+      "id": "UNAVAIL_FAC_ECE_02_d2_p5",
+      "faculty_id": "FAC_ECE_02",
+      "day": 2,
+      "period": 5,
+      "is_available": false
+    }
+  ],
+  "course_assignments": [
+    {
+      "id": "ASG_SEC_CSE_1A_SUB_MA101",
+      "subject_id": "SUB_MA101",
+      "section_id": "SEC_CSE_1A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_1A_SUB_CS101",
+      "subject_id": "SUB_CS101",
+      "section_id": "SEC_CSE_1A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_1A_SUB_CS102",
+      "subject_id": "SUB_CS102",
+      "section_id": "SEC_CSE_1A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_1A_SUB_CS103",
+      "subject_id": "SUB_CS103",
+      "section_id": "SEC_CSE_1A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_1A_B1_SUB_CS101L",
+      "subject_id": "SUB_CS101L",
+      "section_id": "SEC_CSE_1A",
+      "batch_id": "SEC_CSE_1A_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_1A_B2_SUB_CS101L",
+      "subject_id": "SUB_CS101L",
+      "section_id": "SEC_CSE_1A",
+      "batch_id": "SEC_CSE_1A_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_1A_B1_SUB_CS102L",
+      "subject_id": "SUB_CS102L",
+      "section_id": "SEC_CSE_1A",
+      "batch_id": "SEC_CSE_1A_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_1A_B2_SUB_CS102L",
+      "subject_id": "SUB_CS102L",
+      "section_id": "SEC_CSE_1A",
+      "batch_id": "SEC_CSE_1A_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_1B_SUB_MA101",
+      "subject_id": "SUB_MA101",
+      "section_id": "SEC_CSE_1B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_1B_SUB_CS101",
+      "subject_id": "SUB_CS101",
+      "section_id": "SEC_CSE_1B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_1B_SUB_CS102",
+      "subject_id": "SUB_CS102",
+      "section_id": "SEC_CSE_1B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_1B_SUB_CS103",
+      "subject_id": "SUB_CS103",
+      "section_id": "SEC_CSE_1B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_1B_B1_SUB_CS101L",
+      "subject_id": "SUB_CS101L",
+      "section_id": "SEC_CSE_1B",
+      "batch_id": "SEC_CSE_1B_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_1B_B2_SUB_CS101L",
+      "subject_id": "SUB_CS101L",
+      "section_id": "SEC_CSE_1B",
+      "batch_id": "SEC_CSE_1B_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_1B_B1_SUB_CS102L",
+      "subject_id": "SUB_CS102L",
+      "section_id": "SEC_CSE_1B",
+      "batch_id": "SEC_CSE_1B_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_1B_B2_SUB_CS102L",
+      "subject_id": "SUB_CS102L",
+      "section_id": "SEC_CSE_1B",
+      "batch_id": "SEC_CSE_1B_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_2A_SUB_MA201",
+      "subject_id": "SUB_MA201",
+      "section_id": "SEC_CSE_2A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_2A_SUB_CS201",
+      "subject_id": "SUB_CS201",
+      "section_id": "SEC_CSE_2A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_2A_SUB_CS202",
+      "subject_id": "SUB_CS202",
+      "section_id": "SEC_CSE_2A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_2A_SUB_CS203",
+      "subject_id": "SUB_CS203",
+      "section_id": "SEC_CSE_2A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_2A_B1_SUB_CS201L",
+      "subject_id": "SUB_CS201L",
+      "section_id": "SEC_CSE_2A",
+      "batch_id": "SEC_CSE_2A_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_2A_B2_SUB_CS201L",
+      "subject_id": "SUB_CS201L",
+      "section_id": "SEC_CSE_2A",
+      "batch_id": "SEC_CSE_2A_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_2A_B1_SUB_CS202L",
+      "subject_id": "SUB_CS202L",
+      "section_id": "SEC_CSE_2A",
+      "batch_id": "SEC_CSE_2A_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_2A_B2_SUB_CS202L",
+      "subject_id": "SUB_CS202L",
+      "section_id": "SEC_CSE_2A",
+      "batch_id": "SEC_CSE_2A_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_2B_SUB_MA201",
+      "subject_id": "SUB_MA201",
+      "section_id": "SEC_CSE_2B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_2B_SUB_CS201",
+      "subject_id": "SUB_CS201",
+      "section_id": "SEC_CSE_2B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_2B_SUB_CS202",
+      "subject_id": "SUB_CS202",
+      "section_id": "SEC_CSE_2B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_2B_SUB_CS203",
+      "subject_id": "SUB_CS203",
+      "section_id": "SEC_CSE_2B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_2B_B1_SUB_CS201L",
+      "subject_id": "SUB_CS201L",
+      "section_id": "SEC_CSE_2B",
+      "batch_id": "SEC_CSE_2B_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_2B_B2_SUB_CS201L",
+      "subject_id": "SUB_CS201L",
+      "section_id": "SEC_CSE_2B",
+      "batch_id": "SEC_CSE_2B_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_2B_B1_SUB_CS202L",
+      "subject_id": "SUB_CS202L",
+      "section_id": "SEC_CSE_2B",
+      "batch_id": "SEC_CSE_2B_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_2B_B2_SUB_CS202L",
+      "subject_id": "SUB_CS202L",
+      "section_id": "SEC_CSE_2B",
+      "batch_id": "SEC_CSE_2B_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_3A_SUB_MA301",
+      "subject_id": "SUB_MA301",
+      "section_id": "SEC_CSE_3A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_3A_SUB_CS301",
+      "subject_id": "SUB_CS301",
+      "section_id": "SEC_CSE_3A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_3A_SUB_CS302",
+      "subject_id": "SUB_CS302",
+      "section_id": "SEC_CSE_3A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_3A_SUB_CS303",
+      "subject_id": "SUB_CS303",
+      "section_id": "SEC_CSE_3A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_3A_B1_SUB_CS301L",
+      "subject_id": "SUB_CS301L",
+      "section_id": "SEC_CSE_3A",
+      "batch_id": "SEC_CSE_3A_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_3A_B2_SUB_CS301L",
+      "subject_id": "SUB_CS301L",
+      "section_id": "SEC_CSE_3A",
+      "batch_id": "SEC_CSE_3A_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_3A_B1_SUB_CS302L",
+      "subject_id": "SUB_CS302L",
+      "section_id": "SEC_CSE_3A",
+      "batch_id": "SEC_CSE_3A_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_3A_B2_SUB_CS302L",
+      "subject_id": "SUB_CS302L",
+      "section_id": "SEC_CSE_3A",
+      "batch_id": "SEC_CSE_3A_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_3B_SUB_MA301",
+      "subject_id": "SUB_MA301",
+      "section_id": "SEC_CSE_3B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_3B_SUB_CS301",
+      "subject_id": "SUB_CS301",
+      "section_id": "SEC_CSE_3B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_3B_SUB_CS302",
+      "subject_id": "SUB_CS302",
+      "section_id": "SEC_CSE_3B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_3B_SUB_CS303",
+      "subject_id": "SUB_CS303",
+      "section_id": "SEC_CSE_3B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_3B_B1_SUB_CS301L",
+      "subject_id": "SUB_CS301L",
+      "section_id": "SEC_CSE_3B",
+      "batch_id": "SEC_CSE_3B_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_3B_B2_SUB_CS301L",
+      "subject_id": "SUB_CS301L",
+      "section_id": "SEC_CSE_3B",
+      "batch_id": "SEC_CSE_3B_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_3B_B1_SUB_CS302L",
+      "subject_id": "SUB_CS302L",
+      "section_id": "SEC_CSE_3B",
+      "batch_id": "SEC_CSE_3B_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_3B_B2_SUB_CS302L",
+      "subject_id": "SUB_CS302L",
+      "section_id": "SEC_CSE_3B",
+      "batch_id": "SEC_CSE_3B_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_3C_SUB_MA301",
+      "subject_id": "SUB_MA301",
+      "section_id": "SEC_CSE_3C",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_3C_SUB_CS301",
+      "subject_id": "SUB_CS301",
+      "section_id": "SEC_CSE_3C",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_3C_SUB_CS302",
+      "subject_id": "SUB_CS302",
+      "section_id": "SEC_CSE_3C",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_3C_SUB_CS303",
+      "subject_id": "SUB_CS303",
+      "section_id": "SEC_CSE_3C",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_3C_B1_SUB_CS301L",
+      "subject_id": "SUB_CS301L",
+      "section_id": "SEC_CSE_3C",
+      "batch_id": "SEC_CSE_3C_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_3C_B2_SUB_CS301L",
+      "subject_id": "SUB_CS301L",
+      "section_id": "SEC_CSE_3C",
+      "batch_id": "SEC_CSE_3C_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_3C_B1_SUB_CS302L",
+      "subject_id": "SUB_CS302L",
+      "section_id": "SEC_CSE_3C",
+      "batch_id": "SEC_CSE_3C_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_3C_B2_SUB_CS302L",
+      "subject_id": "SUB_CS302L",
+      "section_id": "SEC_CSE_3C",
+      "batch_id": "SEC_CSE_3C_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_3D_SUB_MA301",
+      "subject_id": "SUB_MA301",
+      "section_id": "SEC_CSE_3D",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_3D_SUB_CS301",
+      "subject_id": "SUB_CS301",
+      "section_id": "SEC_CSE_3D",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_3D_SUB_CS302",
+      "subject_id": "SUB_CS302",
+      "section_id": "SEC_CSE_3D",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_3D_SUB_CS303",
+      "subject_id": "SUB_CS303",
+      "section_id": "SEC_CSE_3D",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_3D_B1_SUB_CS301L",
+      "subject_id": "SUB_CS301L",
+      "section_id": "SEC_CSE_3D",
+      "batch_id": "SEC_CSE_3D_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_3D_B2_SUB_CS301L",
+      "subject_id": "SUB_CS301L",
+      "section_id": "SEC_CSE_3D",
+      "batch_id": "SEC_CSE_3D_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_3D_B1_SUB_CS302L",
+      "subject_id": "SUB_CS302L",
+      "section_id": "SEC_CSE_3D",
+      "batch_id": "SEC_CSE_3D_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_3D_B2_SUB_CS302L",
+      "subject_id": "SUB_CS302L",
+      "section_id": "SEC_CSE_3D",
+      "batch_id": "SEC_CSE_3D_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_4A_SUB_CS401",
+      "subject_id": "SUB_CS401",
+      "section_id": "SEC_CSE_4A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_4A_SUB_CS402",
+      "subject_id": "SUB_CS402",
+      "section_id": "SEC_CSE_4A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_4A_SUB_CS403",
+      "subject_id": "SUB_CS403",
+      "section_id": "SEC_CSE_4A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_4A_SUB_CS404",
+      "subject_id": "SUB_CS404",
+      "section_id": "SEC_CSE_4A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_4A_B1_SUB_CS401L",
+      "subject_id": "SUB_CS401L",
+      "section_id": "SEC_CSE_4A",
+      "batch_id": "SEC_CSE_4A_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_4A_B2_SUB_CS401L",
+      "subject_id": "SUB_CS401L",
+      "section_id": "SEC_CSE_4A",
+      "batch_id": "SEC_CSE_4A_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_4A_B1_SUB_CS402L",
+      "subject_id": "SUB_CS402L",
+      "section_id": "SEC_CSE_4A",
+      "batch_id": "SEC_CSE_4A_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_4A_B2_SUB_CS402L",
+      "subject_id": "SUB_CS402L",
+      "section_id": "SEC_CSE_4A",
+      "batch_id": "SEC_CSE_4A_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_4B_SUB_CS401",
+      "subject_id": "SUB_CS401",
+      "section_id": "SEC_CSE_4B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_4B_SUB_CS402",
+      "subject_id": "SUB_CS402",
+      "section_id": "SEC_CSE_4B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_4B_SUB_CS403",
+      "subject_id": "SUB_CS403",
+      "section_id": "SEC_CSE_4B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_4B_SUB_CS404",
+      "subject_id": "SUB_CS404",
+      "section_id": "SEC_CSE_4B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_CSE_4B_B1_SUB_CS401L",
+      "subject_id": "SUB_CS401L",
+      "section_id": "SEC_CSE_4B",
+      "batch_id": "SEC_CSE_4B_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_4B_B2_SUB_CS401L",
+      "subject_id": "SUB_CS401L",
+      "section_id": "SEC_CSE_4B",
+      "batch_id": "SEC_CSE_4B_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_4B_B1_SUB_CS402L",
+      "subject_id": "SUB_CS402L",
+      "section_id": "SEC_CSE_4B",
+      "batch_id": "SEC_CSE_4B_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_CSE_4B_B2_SUB_CS402L",
+      "subject_id": "SUB_CS402L",
+      "section_id": "SEC_CSE_4B",
+      "batch_id": "SEC_CSE_4B_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_ECE_3A_SUB_MA301",
+      "subject_id": "SUB_MA301",
+      "section_id": "SEC_ECE_3A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_ECE_3A_SUB_EC301",
+      "subject_id": "SUB_EC301",
+      "section_id": "SEC_ECE_3A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_ECE_3A_SUB_EC302",
+      "subject_id": "SUB_EC302",
+      "section_id": "SEC_ECE_3A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_ECE_3A_SUB_EC303",
+      "subject_id": "SUB_EC303",
+      "section_id": "SEC_ECE_3A",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_ECE_3A_B1_SUB_EC301L",
+      "subject_id": "SUB_EC301L",
+      "section_id": "SEC_ECE_3A",
+      "batch_id": "SEC_ECE_3A_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_ECE_3A_B2_SUB_EC301L",
+      "subject_id": "SUB_EC301L",
+      "section_id": "SEC_ECE_3A",
+      "batch_id": "SEC_ECE_3A_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_ECE_3A_B1_SUB_EC302L",
+      "subject_id": "SUB_EC302L",
+      "section_id": "SEC_ECE_3A",
+      "batch_id": "SEC_ECE_3A_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_ECE_3A_B2_SUB_EC302L",
+      "subject_id": "SUB_EC302L",
+      "section_id": "SEC_ECE_3A",
+      "batch_id": "SEC_ECE_3A_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_ECE_3B_SUB_MA301",
+      "subject_id": "SUB_MA301",
+      "section_id": "SEC_ECE_3B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_ECE_3B_SUB_EC301",
+      "subject_id": "SUB_EC301",
+      "section_id": "SEC_ECE_3B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_ECE_3B_SUB_EC302",
+      "subject_id": "SUB_EC302",
+      "section_id": "SEC_ECE_3B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_ECE_3B_SUB_EC303",
+      "subject_id": "SUB_EC303",
+      "section_id": "SEC_ECE_3B",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_ECE_3B_B1_SUB_EC301L",
+      "subject_id": "SUB_EC301L",
+      "section_id": "SEC_ECE_3B",
+      "batch_id": "SEC_ECE_3B_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_ECE_3B_B2_SUB_EC301L",
+      "subject_id": "SUB_EC301L",
+      "section_id": "SEC_ECE_3B",
+      "batch_id": "SEC_ECE_3B_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_ECE_3B_B1_SUB_EC302L",
+      "subject_id": "SUB_EC302L",
+      "section_id": "SEC_ECE_3B",
+      "batch_id": "SEC_ECE_3B_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_ECE_3B_B2_SUB_EC302L",
+      "subject_id": "SUB_EC302L",
+      "section_id": "SEC_ECE_3B",
+      "batch_id": "SEC_ECE_3B_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_ECE_3C_SUB_MA301",
+      "subject_id": "SUB_MA301",
+      "section_id": "SEC_ECE_3C",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_ECE_3C_SUB_EC301",
+      "subject_id": "SUB_EC301",
+      "section_id": "SEC_ECE_3C",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_ECE_3C_SUB_EC302",
+      "subject_id": "SUB_EC302",
+      "section_id": "SEC_ECE_3C",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_ECE_3C_SUB_EC303",
+      "subject_id": "SUB_EC303",
+      "section_id": "SEC_ECE_3C",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_ECE_3C_B1_SUB_EC301L",
+      "subject_id": "SUB_EC301L",
+      "section_id": "SEC_ECE_3C",
+      "batch_id": "SEC_ECE_3C_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_ECE_3C_B2_SUB_EC301L",
+      "subject_id": "SUB_EC301L",
+      "section_id": "SEC_ECE_3C",
+      "batch_id": "SEC_ECE_3C_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_ECE_3C_B1_SUB_EC302L",
+      "subject_id": "SUB_EC302L",
+      "section_id": "SEC_ECE_3C",
+      "batch_id": "SEC_ECE_3C_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_ECE_3C_B2_SUB_EC302L",
+      "subject_id": "SUB_EC302L",
+      "section_id": "SEC_ECE_3C",
+      "batch_id": "SEC_ECE_3C_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_ECE_3D_SUB_MA301",
+      "subject_id": "SUB_MA301",
+      "section_id": "SEC_ECE_3D",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_ECE_3D_SUB_EC301",
+      "subject_id": "SUB_EC301",
+      "section_id": "SEC_ECE_3D",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_ECE_3D_SUB_EC302",
+      "subject_id": "SUB_EC302",
+      "section_id": "SEC_ECE_3D",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_ECE_3D_SUB_EC303",
+      "subject_id": "SUB_EC303",
+      "section_id": "SEC_ECE_3D",
+      "batch_id": null,
+      "faculty_id": null,
+      "weekly_periods": 4,
+      "block_size": 1
+    },
+    {
+      "id": "ASG_SEC_ECE_3D_B1_SUB_EC301L",
+      "subject_id": "SUB_EC301L",
+      "section_id": "SEC_ECE_3D",
+      "batch_id": "SEC_ECE_3D_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_ECE_3D_B2_SUB_EC301L",
+      "subject_id": "SUB_EC301L",
+      "section_id": "SEC_ECE_3D",
+      "batch_id": "SEC_ECE_3D_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_ECE_3D_B1_SUB_EC302L",
+      "subject_id": "SUB_EC302L",
+      "section_id": "SEC_ECE_3D",
+      "batch_id": "SEC_ECE_3D_B1",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    },
+    {
+      "id": "ASG_SEC_ECE_3D_B2_SUB_EC302L",
+      "subject_id": "SUB_EC302L",
+      "section_id": "SEC_ECE_3D",
+      "batch_id": "SEC_ECE_3D_B2",
+      "faculty_id": null,
+      "weekly_periods": 2,
+      "block_size": 2
+    }
+  ],
+  "constraint_configuration": {
+    "id": "CONFIG_REFERENCE",
+    "name": "Reference Engineering Schedule Rules",
+    "time_grid": {
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "periods_per_day": 7,
+      "break_periods": [
+        3
+      ]
+    },
+    "weights": {
+      "w_faculty_gaps": 8,
+      "w_consecutive_workload": 6,
+      "w_daily_workload_balance": 5,
+      "w_weekly_workload_balance": 3,
+      "w_subject_distribution": 7,
+      "w_undesirable_slots": 2,
+      "w_lab_fragmentation": 4,
+      "w_section_gaps": 6
+    }
+  }
+}

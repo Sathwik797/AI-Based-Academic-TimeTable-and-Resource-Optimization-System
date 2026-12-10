@@ -1,0 +1,14 @@
+{
+  "os": "Windows-10-10.0.19045-SP0",
+  "python_version": "3.11.0",
+  "ortools_version": "9.15.6755",
+  "cpu_logical_cores": 8,
+  "total_ram_gb": 15.73,
+  "seeds": [
+    42,
+    101,
+    202
+  ],
+  "time_limit_seconds": 30.0,
+  "num_workers": 4
+}

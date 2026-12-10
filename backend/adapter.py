@@ -1,0 +1,334 @@
+"""
+Bidirectional adapter between SQLAlchemy database models and the Phase 1 Optimizer models.
+Guarantees zero information loss when converting from the database to the CP-SAT engine.
+"""
+import json
+from typing import Dict, List, Optional, Set, Tuple
+from sqlalchemy.orm import Session
+from backend.models import (
+    AcademicYearModel,
+    BatchModel,
+    ClassroomModel,
+    ConstraintConfigurationModel,
+    CourseAssignmentModel,
+    DepartmentModel,
+    FacultyAvailabilityModel,
+    FacultyEligibilityModel,
+    FacultyModel,
+    LaboratoryModel,
+    OptimizationRunModel,
+    SectionModel,
+    SubjectModel,
+    TimetableEntryModel,
+    TimetableModel,
+)
+from optimizer.models import (
+    Batch,
+    Classroom,
+    CourseAssignment,
+    Department,
+    Faculty,
+    FacultyAvailability,
+    FacultyEligibility,
+    Laboratory,
+    Section,
+    SoftConstraintWeights,
+    Subject,
+    SubjectType,
+    TimeGridConfig,
+)
+from optimizer.validator import ScheduledSlot
+
+
+class DatabaseAdapter:
+    """Reads relational models from SQLAlchemy Session and constructs Optimizer domain objects."""
+
+    @staticmethod
+    def load_external_commitments(
+        db: Session,
+        academic_term: str,
+        exclude_academic_year_id: Optional[str] = None,
+        exclude_timetable_id: Optional[str] = None,
+    ) -> Tuple[Dict[str, Set[Tuple[int, int]]], Dict[str, Set[Tuple[int, int]]]]:
+        """
+        Loads occupied (day, period) slots for faculty and shared laboratories from
+        active PUBLISHED timetables in the same academic_term belonging to OTHER branches.
+        Ignores draft, failed, superseded, and other-term timetables.
+        """
+        ext_faculty_blocks: Dict[str, Set[Tuple[int, int]]] = {}
+        ext_lab_blocks: Dict[str, Set[Tuple[int, int]]] = {}
+
+        tt_query = db.query(TimetableModel).filter(
+            TimetableModel.is_published == True,
+            TimetableModel.academic_term == academic_term,
+        )
+        if exclude_timetable_id is not None:
+            tt_query = tt_query.filter(TimetableModel.id != exclude_timetable_id)
+
+        published_tts = tt_query.all()
+        for tt in published_tts:
+            # Skip timetable for the exact branch being regenerated
+            if exclude_academic_year_id is not None and tt.academic_year_id == exclude_academic_year_id:
+                continue
+
+            entries = db.query(TimetableEntryModel).filter(TimetableEntryModel.timetable_id == tt.id).all()
+            for e in entries:
+                # If a legacy whole-term timetable exists, skip entries belonging to the branch being replaced
+                if exclude_academic_year_id is not None and e.assignment and e.assignment.section:
+                    if e.assignment.section.academic_year_id == exclude_academic_year_id:
+                        continue
+
+                effective_fac_id = e.faculty_id or (e.assignment.faculty_id if e.assignment else None)
+                for p in range(e.start_period, e.start_period + e.duration):
+                    if effective_fac_id:
+                        ext_faculty_blocks.setdefault(effective_fac_id, set()).add((e.day, p))
+                    if e.laboratory_id:
+                        ext_lab_blocks.setdefault(e.laboratory_id, set()).add((e.day, p))
+
+        return ext_faculty_blocks, ext_lab_blocks
+
+    @staticmethod
+    def load_optimizer_inputs(
+        db: Session,
+        config_id: Optional[str] = None,
+        academic_term: Optional[str] = None,
+        academic_year_id: Optional[str] = None,
+        include_external_commitments: bool = False,
+        exclude_timetable_id: Optional[str] = None,
+    ) -> Dict:
+        # 1. Departments
+        dept_models = db.query(DepartmentModel).all()
+        departments = [
+            Department(id=d.id, name=d.name, code=d.code)
+            for d in dept_models
+        ]
+
+        # 2. Classrooms
+        cr_models = db.query(ClassroomModel).all()
+        classrooms = [
+            Classroom(id=cr.id, name=cr.name, capacity=cr.capacity)
+            for cr in cr_models
+        ]
+
+        # Determine academic-year scope if filtering is requested
+        scoped_year_ids: Optional[Set[str]] = None
+        if academic_term is not None or academic_year_id is not None:
+            ay_query = db.query(AcademicYearModel)
+            if academic_term is not None:
+                ay_query = ay_query.filter(AcademicYearModel.academic_term == academic_term)
+            if academic_year_id is not None:
+                ay_query = ay_query.filter(AcademicYearModel.id == academic_year_id)
+            scoped_year_ids = {ay.id for ay in ay_query.all()}
+
+        # 3. Sections (filtered by academic-year scope if specified)
+        sec_query = db.query(SectionModel)
+        if scoped_year_ids is not None:
+            if not scoped_year_ids:
+                sec_models = []
+            else:
+                sec_models = sec_query.filter(SectionModel.academic_year_id.in_(scoped_year_ids)).all()
+        else:
+            sec_models = sec_query.all()
+
+        sections = [
+            Section(
+                id=s.id,
+                department_id=s.department_id,
+                name=s.name,
+                fixed_classroom_id=s.fixed_classroom_id,
+                student_count=s.student_count,
+            )
+            for s in sec_models
+        ]
+        scoped_section_ids = {s.id for s in sections}
+
+        # 3b. Batches (filtered to scoped sections)
+        if scoped_year_ids is not None:
+            if not scoped_section_ids:
+                batch_models = []
+            else:
+                batch_models = db.query(BatchModel).filter(BatchModel.section_id.in_(scoped_section_ids)).all()
+        else:
+            batch_models = db.query(BatchModel).all()
+        batches = [
+            Batch(id=b.id, section_id=b.section_id, name=b.name, student_count=b.student_count)
+            for b in batch_models
+        ]
+
+        # 4. Laboratories
+        lab_models = db.query(LaboratoryModel).all()
+        laboratories = [
+            Laboratory(id=l.id, name=l.name, lab_type=l.lab_type, capacity=l.capacity)
+            for l in lab_models
+        ]
+
+        # 5. Subjects
+        sub_models = db.query(SubjectModel).all()
+        subjects = [
+            Subject(
+                id=sub.id,
+                code=sub.code,
+                name=sub.name,
+                subject_type=SubjectType(sub.subject_type),
+                required_lab_type=sub.required_lab_type,
+            )
+            for sub in sub_models
+        ]
+
+        # 6. Faculty
+        fac_models = db.query(FacultyModel).all()
+        faculty = [
+            Faculty(
+                id=f.id,
+                name=f.name,
+                department_id=f.department_id,
+                max_daily_periods=f.max_daily_periods,
+                max_weekly_periods=f.max_weekly_periods,
+                min_daily_free_periods=f.min_daily_free_periods,
+            )
+            for f in fac_models
+        ]
+
+        # 7. Faculty Eligibility
+        elig_models = db.query(FacultyEligibilityModel).all()
+        eligibility_dict: Dict[str, FacultyEligibility] = {}
+        for f in faculty:
+            eligibility_dict[f.id] = FacultyEligibility(faculty_id=f.id, eligible_subject_ids=set())
+        for e in elig_models:
+            if e.faculty_id in eligibility_dict:
+                eligibility_dict[e.faculty_id].eligible_subject_ids.add(e.subject_id)
+
+        # 8. Faculty Availability
+        avail_models = db.query(FacultyAvailabilityModel).filter(FacultyAvailabilityModel.is_available == False).all()
+        availability_dict: Dict[str, FacultyAvailability] = {}
+        for f in faculty:
+            availability_dict[f.id] = FacultyAvailability(faculty_id=f.id, unavailable_slots=set())
+        for a in avail_models:
+            if a.faculty_id in availability_dict:
+                availability_dict[a.faculty_id].unavailable_slots.add((a.day, a.period))
+
+        # 9. Course Assignments (filtered to scoped sections when term/year is specified)
+        if scoped_year_ids is not None:
+            if not scoped_section_ids:
+                asg_models = []
+            else:
+                asg_models = db.query(CourseAssignmentModel).filter(
+                    CourseAssignmentModel.section_id.in_(scoped_section_ids)
+                ).all()
+        else:
+            asg_models = db.query(CourseAssignmentModel).all()
+        assignments = [
+            CourseAssignment(
+                id=a.id,
+                subject_id=a.subject_id,
+                section_id=a.section_id,
+                batch_id=a.batch_id,
+                faculty_id=a.faculty_id,
+                weekly_periods=a.weekly_periods,
+                block_size=a.block_size,
+            )
+            for a in asg_models
+        ]
+
+        # 9b. External cross-branch commitments (when generating or editing a single branch)
+        ext_lab_blocks: Dict[str, Set[Tuple[int, int]]] = {}
+        if include_external_commitments and academic_term and (academic_year_id is not None or exclude_timetable_id is not None):
+            ext_fac_blocks, ext_lab_blocks = DatabaseAdapter.load_external_commitments(
+                db=db,
+                academic_term=academic_term,
+                exclude_academic_year_id=academic_year_id,
+                exclude_timetable_id=exclude_timetable_id,
+            )
+            for fac_id, blocked_slots in ext_fac_blocks.items():
+                if fac_id in availability_dict:
+                    availability_dict[fac_id].unavailable_slots.update(blocked_slots)
+
+        # 10. Time Configuration & Weights from DB if config_id exists
+        time_config = TimeGridConfig(days=[0, 1, 2, 3, 4], periods_per_day=7, break_periods={3})
+        weights = SoftConstraintWeights()
+
+        if config_id:
+            cfg = db.query(ConstraintConfigurationModel).filter(ConstraintConfigurationModel.id == config_id).first()
+            if cfg:
+                t_data = json.loads(cfg.time_grid_json)
+                time_config = TimeGridConfig(
+                    days=t_data.get("days", [0, 1, 2, 3, 4]),
+                    periods_per_day=t_data.get("periods_per_day", 7),
+                    break_periods=set(t_data.get("break_periods", [3])),
+                )
+                w_data = json.loads(cfg.weights_json)
+                weights = SoftConstraintWeights(**w_data)
+
+        return {
+            "time_config": time_config,
+            "departments": departments,
+            "classrooms": classrooms,
+            "sections": sections,
+            "batches": batches,
+            "laboratories": laboratories,
+            "subjects": subjects,
+            "faculty": faculty,
+            "faculty_eligibility": eligibility_dict,
+            "faculty_availability": availability_dict,
+            "assignments": assignments,
+            "weights": weights,
+            "external_lab_blocks": ext_lab_blocks,
+        }
+
+    @staticmethod
+    def save_timetable(
+        db: Session,
+        run_id: str,
+        academic_term: str,
+        schedule: List[ScheduledSlot],
+        academic_year_id: Optional[str] = None,
+        publish: bool = True,
+    ) -> TimetableModel:
+        """
+        Persists the generated schedule matrix into Timetable and TimetableEntry rows.
+        When publish=True, atomically supersedes prior published timetables for the same
+        (academic_term, academic_year_id) scope without disturbing other branches.
+        """
+        if publish:
+            prior_query = db.query(TimetableModel).filter(
+                TimetableModel.is_published == True,
+                TimetableModel.academic_term == academic_term,
+            )
+            if academic_year_id is not None:
+                prior_query = prior_query.filter(TimetableModel.academic_year_id == academic_year_id)
+            else:
+                prior_query = prior_query.filter(TimetableModel.academic_year_id.is_(None))
+            for old_tt in prior_query.all():
+                old_tt.is_published = False
+
+        timetable_id = f"TT_{run_id}"
+        tt = TimetableModel(
+            id=timetable_id,
+            run_id=run_id,
+            academic_term=academic_term,
+            academic_year_id=academic_year_id,
+            is_published=publish,
+        )
+        db.add(tt)
+
+        entries = []
+        for idx, slot in enumerate(schedule):
+            entry = TimetableEntryModel(
+                id=f"{timetable_id}_E{idx+1}",
+                timetable_id=timetable_id,
+                assignment_id=slot.assignment_id,
+                faculty_id=slot.faculty_id,
+                session_index=idx + 1,
+                day=slot.day,
+                start_period=slot.start_period,
+                duration=slot.duration,
+                classroom_id=slot.classroom_id,
+                laboratory_id=slot.lab_id,
+            )
+            entries.append(entry)
+
+        db.add_all(entries)
+        db.commit()
+        db.refresh(tt)
+        return tt
+

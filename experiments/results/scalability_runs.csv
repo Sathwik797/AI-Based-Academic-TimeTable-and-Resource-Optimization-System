@@ -1,0 +1,25 @@
+scale,label,num_sections,num_faculty,sessions,seed,solver,status,is_feasible,solve_time_seconds,first_feasible_time_seconds,peak_tracemalloc_mb,rss_mb,scheduled_count,completeness_pct,hard_violations,objective_value,s1_faculty_gaps,s2_consecutive_workload,s3_daily_overload,s4_workload_variance,s5_subject_distribution_excess,s6_undesirable_slots,s7_lab_fragmentation,s8_section_gaps,total_weighted_penalty,faculty_load_mean,faculty_load_std,lab_util_mean
+small_2s_10f,Small,2,10,32,42,CP-SAT,OPTIMAL,True,1.346,1.1324,0.587,97.2,32,100.0,0,0.0,0,0,0,0,0,0,0,0,0,4.44,2.13,8
+small_2s_10f,Small,2,10,32,42,Greedy,FEASIBLE,True,0.011025,0.011025,0.039,97.2,32,100.0,0,223,9,0,0,16,13,0,3,0,223,4.44,2.46,8
+small_2s_10f,Small,2,10,32,101,CP-SAT,OPTIMAL,True,1.3175,1.119,0.385,102.78,32,100.0,0,0.0,0,0,0,0,0,0,0,0,0,5,2.93,8
+small_2s_10f,Small,2,10,32,101,Greedy,FEASIBLE,True,0.009816,0.009816,0.039,102.78,32,100.0,0,208,7,0,0,15,13,0,4,0,208,5,3.3,8
+small_2s_10f,Small,2,10,32,202,CP-SAT,OPTIMAL,True,1.1852,1.0211,0.379,103.77,32,100.0,0,0.0,0,0,0,0,0,0,0,0,0,5,2.98,8
+small_2s_10f,Small,2,10,32,202,Greedy,FEASIBLE,True,0.008461,0.008461,0.039,103.77,32,100.0,0,209,8,0,0,15,12,0,4,0,209,5,2.67,8
+medium_8s_25f,Medium,8,25,128,42,CP-SAT,OPTIMAL,True,21.9285,13.7103,5.157,167.34,128,100.0,0,0.0,0,0,0,0,0,0,0,0,0,6.96,3.98,16
+medium_8s_25f,Medium,8,25,128,42,Greedy,FEASIBLE,True,0.049942,0.049942,0.157,167.38,128,100.0,0,859,35,0,0,43,52,0,14,5,859,8.89,4.17,16
+medium_8s_25f,Medium,8,25,128,101,CP-SAT,OPTIMAL,True,32.8914,15.6264,5.049,224.05,128,100.0,0,0.0,0,0,0,0,0,0,0,0,0,6.67,3.02,16
+medium_8s_25f,Medium,8,25,128,101,Greedy,FEASIBLE,True,0.050093,0.050093,0.156,224.05,128,100.0,0,869,30,0,0,51,56,0,15,4,869,8,3.96,16
+medium_8s_25f,Medium,8,25,128,202,CP-SAT,OPTIMAL,True,25.117,15.0273,5.181,168.23,128,100.0,0,0.0,0,0,0,0,0,0,0,0,0,6.96,4.11,16
+medium_8s_25f,Medium,8,25,128,202,Greedy,FEASIBLE,True,0.06583,0.06583,0.156,168.27,128,100.0,0,905,40,0,0,48,53,0,13,3,905,8.42,4.32,16
+large_20s_60f,Large,20,60,320,42,CP-SAT,UNKNOWN,False,89.9036,,29.042,557.61,0,0.0,,,,,,,,,,,,,0.0,
+large_20s_60f,Large,20,60,320,42,Greedy,INCOMPLETE,False,0.205734,,0.396,557.8,318,99.38,1,2187,83,0,0,96,143,8,38,11,2187,9,5.33,19.5
+large_20s_60f,Large,20,60,320,101,CP-SAT,UNKNOWN,False,92.818,,28.799,868.95,0,0.0,,,,,,,,,,,,,0.0,
+large_20s_60f,Large,20,60,320,101,Greedy,INCOMPLETE,False,0.199887,,0.397,868.96,315,98.44,1,2090,84,0,0,92,132,7,33,12,2090,8.86,5.43,18.75
+large_20s_60f,Large,20,60,320,202,CP-SAT,UNKNOWN,False,74.8216,,28.839,1285.19,0,0.0,,,,,,,,,,,,,0.0,
+large_20s_60f,Large,20,60,320,202,Greedy,INCOMPLETE,False,0.330004,,0.399,1285.2,319,99.69,1,2282,94,0,0,94,140,8,42,14,2282,9.05,5.3,19.75
+xlarge_40s_100f,Extra Large,40,100,640,42,CP-SAT,UNKNOWN,False,235.4774,,110.059,2584.26,0,0.0,,,,,,,,,,,,,0.0,
+xlarge_40s_100f,Extra Large,40,100,640,42,Greedy,INCOMPLETE,False,0.885252,,0.882,2584.31,635,99.22,1,4143,160,0,0,173,266,19,78,22,4143,10.39,5.02,19.38
+xlarge_40s_100f,Extra Large,40,100,640,101,CP-SAT,UNKNOWN,False,216.6124,,109.685,3659.48,0,0.0,,,,,,,,,,,,,0.0,
+xlarge_40s_100f,Extra Large,40,100,640,101,Greedy,INCOMPLETE,False,0.750969,,0.894,178.49,636,99.38,1,4247,179,0,0,159,274,15,72,17,4247,10.42,5.13,19.5
+xlarge_40s_100f,Extra Large,40,100,640,202,CP-SAT,UNKNOWN,False,225.7545,,109.902,1662.38,0,0.0,,,,,,,,,,,,,0.0,
+xlarge_40s_100f,Extra Large,40,100,640,202,Greedy,INCOMPLETE,False,0.776552,,0.879,1662.66,634,99.06,1,4436,184,0,0,185,275,17,75,25,4436,10.37,4.89,19.25

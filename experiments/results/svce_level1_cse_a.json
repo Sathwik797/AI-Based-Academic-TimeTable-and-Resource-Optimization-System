@@ -1,0 +1,670 @@
+{
+  "level": "level_1_cse_a",
+  "status": "FEASIBLE",
+  "solve_time_seconds": 30.455,
+  "first_feasible_time_seconds": 1.3703,
+  "objective_value": 16.0,
+  "expected_sessions": 31,
+  "scheduled_count": 31,
+  "unscheduled_count": 0,
+  "completeness_pct": 100.0,
+  "validation": {
+    "is_valid": true,
+    "hard_violations_count": 0,
+    "violation_details": [],
+    "total_slots_scheduled": 31,
+    "lab_utilization": {},
+    "faculty_workload": {
+      "FAC_K_SIVA_KUMAR": 6,
+      "FAC_M_VIKRAM": 7,
+      "FAC_T_CHANDRAIAH": 8,
+      "FAC_T_MURARI": 7,
+      "FAC_M_BALA_MURALI": 7,
+      "FAC_P_SURESH": 7,
+      "FAC_T_SUJAN_KUMAR": 2
+    },
+    "capacity_validation_status": "NOT_APPLICABLE"
+  },
+  "soft_metrics": {
+    "s1_faculty_gaps": 0,
+    "s2_consecutive_workload": 0,
+    "s3_daily_overload": 0,
+    "s4_workload_variance": 3,
+    "s5_subject_distribution_excess": 0,
+    "s6_undesirable_slots": 2,
+    "s7_lab_fragmentation": 0,
+    "s8_section_gaps": 0,
+    "total_weighted_penalty": 13
+  },
+  "diagnosis": null,
+  "schedule": [
+    {
+      "session_id": "ASG_SEC_CSE_A_DEVC_S1",
+      "assignment_id": "ASG_SEC_CSE_A_DEVC",
+      "subject_id": "SUB_MA23ABS201",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_K_SIVA_KUMAR",
+      "faculty_ids": [
+        "FAC_K_SIVA_KUMAR"
+      ],
+      "day": 4,
+      "start_period": 6,
+      "duration": 1,
+      "periods": [
+        6
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_DEVC_S2",
+      "assignment_id": "ASG_SEC_CSE_A_DEVC",
+      "subject_id": "SUB_MA23ABS201",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_K_SIVA_KUMAR",
+      "faculty_ids": [
+        "FAC_K_SIVA_KUMAR"
+      ],
+      "day": 0,
+      "start_period": 4,
+      "duration": 1,
+      "periods": [
+        4
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_DEVC_S3",
+      "assignment_id": "ASG_SEC_CSE_A_DEVC",
+      "subject_id": "SUB_MA23ABS201",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_K_SIVA_KUMAR",
+      "faculty_ids": [
+        "FAC_K_SIVA_KUMAR"
+      ],
+      "day": 5,
+      "start_period": 5,
+      "duration": 1,
+      "periods": [
+        5
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_DEVC_S4",
+      "assignment_id": "ASG_SEC_CSE_A_DEVC",
+      "subject_id": "SUB_MA23ABS201",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_K_SIVA_KUMAR",
+      "faculty_ids": [
+        "FAC_K_SIVA_KUMAR"
+      ],
+      "day": 1,
+      "start_period": 1,
+      "duration": 1,
+      "periods": [
+        1
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_DEVC_S5",
+      "assignment_id": "ASG_SEC_CSE_A_DEVC",
+      "subject_id": "SUB_MA23ABS201",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_K_SIVA_KUMAR",
+      "faculty_ids": [
+        "FAC_K_SIVA_KUMAR"
+      ],
+      "day": 2,
+      "start_period": 5,
+      "duration": 1,
+      "periods": [
+        5
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_DEVC_S6",
+      "assignment_id": "ASG_SEC_CSE_A_DEVC",
+      "subject_id": "SUB_MA23ABS201",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_K_SIVA_KUMAR",
+      "faculty_ids": [
+        "FAC_K_SIVA_KUMAR"
+      ],
+      "day": 3,
+      "start_period": 4,
+      "duration": 1,
+      "periods": [
+        4
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_DS_S1",
+      "assignment_id": "ASG_SEC_CSE_A_DS",
+      "subject_id": "SUB_CS23AES201",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_M_VIKRAM",
+      "faculty_ids": [
+        "FAC_M_VIKRAM"
+      ],
+      "day": 5,
+      "start_period": 4,
+      "duration": 1,
+      "periods": [
+        4
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_DS_S2",
+      "assignment_id": "ASG_SEC_CSE_A_DS",
+      "subject_id": "SUB_CS23AES201",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_M_VIKRAM",
+      "faculty_ids": [
+        "FAC_M_VIKRAM"
+      ],
+      "day": 3,
+      "start_period": 1,
+      "duration": 1,
+      "periods": [
+        1
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_DS_S3",
+      "assignment_id": "ASG_SEC_CSE_A_DS",
+      "subject_id": "SUB_CS23AES201",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_M_VIKRAM",
+      "faculty_ids": [
+        "FAC_M_VIKRAM"
+      ],
+      "day": 2,
+      "start_period": 6,
+      "duration": 1,
+      "periods": [
+        6
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_DS_S4",
+      "assignment_id": "ASG_SEC_CSE_A_DS",
+      "subject_id": "SUB_CS23AES201",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_M_VIKRAM",
+      "faculty_ids": [
+        "FAC_M_VIKRAM"
+      ],
+      "day": 1,
+      "start_period": 2,
+      "duration": 1,
+      "periods": [
+        2
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_CHE_S1",
+      "assignment_id": "ASG_SEC_CSE_A_CHE",
+      "subject_id": "SUB_CH23ABS101",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_T_CHANDRAIAH",
+      "faculty_ids": [
+        "FAC_T_CHANDRAIAH"
+      ],
+      "day": 1,
+      "start_period": 5,
+      "duration": 1,
+      "periods": [
+        5
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_CHE_S2",
+      "assignment_id": "ASG_SEC_CSE_A_CHE",
+      "subject_id": "SUB_CH23ABS101",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_T_CHANDRAIAH",
+      "faculty_ids": [
+        "FAC_T_CHANDRAIAH"
+      ],
+      "day": 3,
+      "start_period": 6,
+      "duration": 1,
+      "periods": [
+        6
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_CHE_S3",
+      "assignment_id": "ASG_SEC_CSE_A_CHE",
+      "subject_id": "SUB_CH23ABS101",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_T_CHANDRAIAH",
+      "faculty_ids": [
+        "FAC_T_CHANDRAIAH"
+      ],
+      "day": 5,
+      "start_period": 6,
+      "duration": 1,
+      "periods": [
+        6
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_CHE_S4",
+      "assignment_id": "ASG_SEC_CSE_A_CHE",
+      "subject_id": "SUB_CH23ABS101",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_T_CHANDRAIAH",
+      "faculty_ids": [
+        "FAC_T_CHANDRAIAH"
+      ],
+      "day": 4,
+      "start_period": 5,
+      "duration": 1,
+      "periods": [
+        5
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_CE_S1",
+      "assignment_id": "ASG_SEC_CSE_A_CE",
+      "subject_id": "SUB_EG23AHS101",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_T_MURARI",
+      "faculty_ids": [
+        "FAC_T_MURARI"
+      ],
+      "day": 4,
+      "start_period": 2,
+      "duration": 1,
+      "periods": [
+        2
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_CE_S2",
+      "assignment_id": "ASG_SEC_CSE_A_CE",
+      "subject_id": "SUB_EG23AHS101",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_T_MURARI",
+      "faculty_ids": [
+        "FAC_T_MURARI"
+      ],
+      "day": 3,
+      "start_period": 5,
+      "duration": 1,
+      "periods": [
+        5
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_CE_S3",
+      "assignment_id": "ASG_SEC_CSE_A_CE",
+      "subject_id": "SUB_EG23AHS101",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_T_MURARI",
+      "faculty_ids": [
+        "FAC_T_MURARI"
+      ],
+      "day": 1,
+      "start_period": 0,
+      "duration": 1,
+      "periods": [
+        0
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_BEEE_S1",
+      "assignment_id": "ASG_SEC_CSE_A_BEEE",
+      "subject_id": "SUB_EE23AES101",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_M_BALA_MURALI",
+      "faculty_ids": [
+        "FAC_M_BALA_MURALI",
+        "FAC_P_SURESH"
+      ],
+      "day": 3,
+      "start_period": 2,
+      "duration": 1,
+      "periods": [
+        2
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_BEEE_S2",
+      "assignment_id": "ASG_SEC_CSE_A_BEEE",
+      "subject_id": "SUB_EE23AES101",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_M_BALA_MURALI",
+      "faculty_ids": [
+        "FAC_M_BALA_MURALI",
+        "FAC_P_SURESH"
+      ],
+      "day": 4,
+      "start_period": 4,
+      "duration": 1,
+      "periods": [
+        4
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_BEEE_S3",
+      "assignment_id": "ASG_SEC_CSE_A_BEEE",
+      "subject_id": "SUB_EE23AES101",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_M_BALA_MURALI",
+      "faculty_ids": [
+        "FAC_M_BALA_MURALI",
+        "FAC_P_SURESH"
+      ],
+      "day": 2,
+      "start_period": 0,
+      "duration": 1,
+      "periods": [
+        0
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_BEEE_S4",
+      "assignment_id": "ASG_SEC_CSE_A_BEEE",
+      "subject_id": "SUB_EE23AES101",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_M_BALA_MURALI",
+      "faculty_ids": [
+        "FAC_M_BALA_MURALI",
+        "FAC_P_SURESH"
+      ],
+      "day": 1,
+      "start_period": 4,
+      "duration": 1,
+      "periods": [
+        4
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_NSS_S1",
+      "assignment_id": "ASG_SEC_CSE_A_NSS",
+      "subject_id": "SUB_CH23ABS106",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_T_SUJAN_KUMAR",
+      "faculty_ids": [
+        "FAC_T_SUJAN_KUMAR"
+      ],
+      "day": 4,
+      "start_period": 0,
+      "duration": 2,
+      "periods": [
+        0,
+        1
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_DS_LAB_S1",
+      "assignment_id": "ASG_SEC_CSE_A_DS_LAB",
+      "subject_id": "SUB_CS23AES202",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_M_VIKRAM",
+      "faculty_ids": [
+        "FAC_M_VIKRAM"
+      ],
+      "day": 0,
+      "start_period": 0,
+      "duration": 3,
+      "periods": [
+        0,
+        1,
+        2
+      ],
+      "subject_type": "PRACTICAL",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_EEEWS_S1",
+      "assignment_id": "ASG_SEC_CSE_A_EEEWS",
+      "subject_id": "SUB_EE23AES102",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": "FAC_M_BALA_MURALI",
+      "faculty_ids": [
+        "FAC_M_BALA_MURALI",
+        "FAC_P_SURESH"
+      ],
+      "day": 5,
+      "start_period": 0,
+      "duration": 3,
+      "periods": [
+        0,
+        1,
+        2
+      ],
+      "subject_type": "PRACTICAL",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_CHE_LAB_S1",
+      "assignment_id": "ASG_SEC_CSE_A_CHE_LAB",
+      "subject_id": "SUB_CH23ABS102",
+      "section_id": "SEC_CSE_A",
+      "batch_id": "SEC_CSE_A_B1",
+      "faculty_id": "FAC_T_CHANDRAIAH",
+      "faculty_ids": [
+        "FAC_T_CHANDRAIAH"
+      ],
+      "day": 0,
+      "start_period": 5,
+      "duration": 2,
+      "periods": [
+        5,
+        6
+      ],
+      "subject_type": "PRACTICAL",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_CHE_LAB_S2",
+      "assignment_id": "ASG_SEC_CSE_A_CHE_LAB",
+      "subject_id": "SUB_CH23ABS102",
+      "section_id": "SEC_CSE_A",
+      "batch_id": "SEC_CSE_A_B1",
+      "faculty_id": "FAC_T_CHANDRAIAH",
+      "faculty_ids": [
+        "FAC_T_CHANDRAIAH"
+      ],
+      "day": 2,
+      "start_period": 1,
+      "duration": 2,
+      "periods": [
+        1,
+        2
+      ],
+      "subject_type": "PRACTICAL",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_CE_LAB_S1",
+      "assignment_id": "ASG_SEC_CSE_A_CE_LAB",
+      "subject_id": "SUB_EG23AHS102",
+      "section_id": "SEC_CSE_A",
+      "batch_id": "SEC_CSE_A_B2",
+      "faculty_id": "FAC_T_MURARI",
+      "faculty_ids": [
+        "FAC_T_MURARI"
+      ],
+      "day": 0,
+      "start_period": 5,
+      "duration": 2,
+      "periods": [
+        5,
+        6
+      ],
+      "subject_type": "PRACTICAL",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_CE_LAB_S2",
+      "assignment_id": "ASG_SEC_CSE_A_CE_LAB",
+      "subject_id": "SUB_EG23AHS102",
+      "section_id": "SEC_CSE_A",
+      "batch_id": "SEC_CSE_A_B2",
+      "faculty_id": "FAC_T_MURARI",
+      "faculty_ids": [
+        "FAC_T_MURARI"
+      ],
+      "day": 2,
+      "start_period": 1,
+      "duration": 2,
+      "periods": [
+        1,
+        2
+      ],
+      "subject_type": "PRACTICAL",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_DA_S1",
+      "assignment_id": "ASG_SEC_CSE_A_DA",
+      "subject_id": "SUB_DA",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": null,
+      "faculty_ids": [],
+      "day": 1,
+      "start_period": 6,
+      "duration": 1,
+      "periods": [
+        6
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_DA_S2",
+      "assignment_id": "ASG_SEC_CSE_A_DA",
+      "subject_id": "SUB_DA",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": null,
+      "faculty_ids": [],
+      "day": 3,
+      "start_period": 0,
+      "duration": 1,
+      "periods": [
+        0
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    },
+    {
+      "session_id": "ASG_SEC_CSE_A_LIB_S1",
+      "assignment_id": "ASG_SEC_CSE_A_LIB",
+      "subject_id": "SUB_LIB",
+      "section_id": "SEC_CSE_A",
+      "batch_id": null,
+      "faculty_id": null,
+      "faculty_ids": [],
+      "day": 2,
+      "start_period": 4,
+      "duration": 1,
+      "periods": [
+        4
+      ],
+      "subject_type": "THEORY",
+      "classroom_id": "CR_7201",
+      "lab_id": null
+    }
+  ]
+}

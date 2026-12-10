@@ -1,0 +1,13 @@
+group,config_name,status,solve_time_s,objective_value,active_eval_penalty,objective_matches_evaluator,default_weighted_penalty,s1_faculty_gaps,s2_consecutive_workload,s3_daily_overload,s4_workload_variance,s5_subject_distribution_excess,s6_undesirable_slots,s7_lab_fragmentation,s8_section_gaps
+ablation,baseline_all,OPTIMAL,27.7284,0.0,0,True,0,0,0,0,0,0,0,0,0
+ablation,no_s1_faculty_gaps,OPTIMAL,23.3071,0.0,0,True,216,27,0,0,0,0,0,0,0
+ablation,no_s2_consecutive,OPTIMAL,25.4137,0.0,0,True,0,0,0,0,0,0,0,0,0
+ablation,no_s3_daily_overload,OPTIMAL,27.0981,0.0,0,True,0,0,0,0,0,0,0,0,0
+ablation,no_s4_weekly_balance,OPTIMAL,21.0643,0.0,0,True,108,0,0,0,36,0,0,0,0
+ablation,no_s5_subject_dist,OPTIMAL,32.8489,0.0,0,True,133,0,0,0,0,19,0,0,0
+ablation,no_s6_undesirable,OPTIMAL,29.1858,0.0,0,True,12,0,0,0,0,0,6,0,0
+ablation,no_s7_lab_frag,OPTIMAL,28.0851,0.0,0,True,20,0,0,0,0,0,0,5,0
+ablation,no_s8_section_gaps,OPTIMAL,31.5113,0.0,0,True,144,0,0,0,0,0,0,0,24
+weight_profile,faculty_first,OPTIMAL,28.1149,0.0,0,True,0,0,0,0,0,0,0,0,0
+weight_profile,student_first,OPTIMAL,26.7423,0.0,0,True,0,0,0,0,0,0,0,0,0
+weight_profile,minimal_gaps,FEASIBLE,36.8438,13.0,10,False,10,0,0,0,0,0,3,1,0

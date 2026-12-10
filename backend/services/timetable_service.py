@@ -1,0 +1,631 @@
+"""
+Service handling timetable retrieval (by Section, Faculty, Lab, Dept)
+and manual timetable editing with strict hard-constraint revalidation.
+"""
+import json
+from typing import Dict, List, Optional
+from sqlalchemy.orm import Session, joinedload
+from backend.adapter import DatabaseAdapter
+from backend.models import (
+    AcademicYearModel,
+    ClassroomModel,
+    CourseAssignmentModel,
+    DepartmentModel,
+    FacultyModel,
+    LaboratoryModel,
+    OptimizationRunModel,
+    SectionModel,
+    SubjectModel,
+    TimetableEntryModel,
+    TimetableModel,
+)
+from backend.schemas import (
+    AnalyticsItem,
+    BenchmarkAlgorithmSummary,
+    BenchmarkComparisonResponse,
+    BenchmarkComponentMetric,
+    DashboardAnalyticsResponse,
+    ManualEditResponse,
+    TimetableEntryRead,
+    TimetableEntryUpdate,
+    TimetableGridCell,
+    TimetableViewResponse,
+)
+from optimizer.baseline_greedy import GreedyBaselineScheduler
+from optimizer.engine import TimetableOptimizer
+from optimizer.evaluator import ScheduleEvaluator
+from optimizer.models import SubjectType
+from optimizer.preprocessor import DataPreprocessor
+from optimizer.validator import ScheduledSlot, TimetableValidator
+
+
+class TimetableService:
+    @staticmethod
+    def get_latest_timetable(db: Session, academic_term: Optional[str] = None) -> Optional[TimetableModel]:
+        query = db.query(TimetableModel)
+        if academic_term:
+            query = query.filter(TimetableModel.academic_term == academic_term)
+        published = query.filter(TimetableModel.is_published == True).order_by(TimetableModel.created_at.desc()).first()
+        if published:
+            return published
+        return query.order_by(TimetableModel.created_at.desc()).first()
+
+    @staticmethod
+    def get_active_timetables(db: Session, academic_term: Optional[str] = None) -> List[TimetableModel]:
+        """Returns all active published timetables for a term (supporting multi-branch generation)."""
+        query = db.query(TimetableModel).filter(TimetableModel.is_published == True)
+        if academic_term:
+            query = query.filter(TimetableModel.academic_term == academic_term)
+        published = query.order_by(TimetableModel.created_at.desc()).all()
+        if published:
+            return published
+        fallback = TimetableService.get_latest_timetable(db, academic_term=academic_term)
+        return [fallback] if fallback else []
+
+    @staticmethod
+    def get_runs(db: Session, academic_term: Optional[str] = None) -> List[OptimizationRunModel]:
+        runs = db.query(OptimizationRunModel).order_by(OptimizationRunModel.created_at.desc()).all()
+        if not academic_term:
+            return runs
+        filtered = []
+        for r in runs:
+            if r.validation_report_json:
+                try:
+                    data = json.loads(r.validation_report_json)
+                    if data.get("academic_term") == academic_term:
+                        filtered.append(r)
+                except Exception:
+                    pass
+        return filtered
+
+    @staticmethod
+    def _build_grid_cell(entry: TimetableEntryModel) -> TimetableGridCell:
+        asg = entry.assignment
+        sub = asg.subject
+        fac = entry.faculty or asg.faculty
+        sec = asg.section
+        cr = entry.classroom
+        lab = entry.laboratory
+
+        periods_occupied = list(range(entry.start_period, entry.start_period + entry.duration))
+
+        return TimetableGridCell(
+            entry_id=entry.id,
+            session_id=f"{asg.id}_S{entry.session_index}",
+            assignment_id=asg.id,
+            subject_code=sub.code,
+            subject_name=sub.name,
+            subject_type=sub.subject_type,
+            faculty_id=fac.id if fac else "UNASSIGNED",
+            faculty_name=fac.name if fac else "Unassigned",
+            section_id=sec.id,
+            section_name=sec.name,
+            batch_id=asg.batch_id,
+            classroom_id=cr.id,
+            classroom_name=cr.name,
+            laboratory_id=lab.id if lab else None,
+            laboratory_name=lab.name if lab else None,
+            day=entry.day,
+            start_period=entry.start_period,
+            duration=entry.duration,
+            periods=periods_occupied,
+        )
+
+    @classmethod
+    def get_section_timetable(
+        cls, db: Session, section_id: str, academic_term: Optional[str] = None
+    ) -> TimetableViewResponse:
+        sec = db.query(SectionModel).filter(SectionModel.id == section_id).first()
+        if not sec:
+            raise ValueError(f"Section {section_id} not found")
+
+        tts = cls.get_active_timetables(db, academic_term=academic_term)
+        cells = []
+        if tts:
+            tt_ids = [t.id for t in tts]
+            entries = (
+                db.query(TimetableEntryModel)
+                .join(CourseAssignmentModel)
+                .filter(
+                    TimetableEntryModel.timetable_id.in_(tt_ids),
+                    CourseAssignmentModel.section_id == section_id,
+                )
+                .all()
+            )
+            cells = [cls._build_grid_cell(e) for e in entries]
+
+        return TimetableViewResponse(
+            view_type="section",
+            entity_id=sec.id,
+            entity_name=sec.name,
+            academic_term=tts[0].academic_term if tts else (academic_term or "No timetable generated"),
+            cells=cells,
+        )
+
+    @classmethod
+    def get_faculty_timetable(
+        cls, db: Session, faculty_id: str, academic_term: Optional[str] = None
+    ) -> TimetableViewResponse:
+        fac = db.query(FacultyModel).filter(FacultyModel.id == faculty_id).first()
+        if not fac:
+            raise ValueError(f"Faculty {faculty_id} not found")
+
+        tts = cls.get_active_timetables(db, academic_term=academic_term)
+        cells = []
+        if tts:
+            tt_ids = [t.id for t in tts]
+            entries = (
+                db.query(TimetableEntryModel)
+                .join(CourseAssignmentModel)
+                .filter(
+                    TimetableEntryModel.timetable_id.in_(tt_ids),
+                    (TimetableEntryModel.faculty_id == faculty_id)
+                    | ((TimetableEntryModel.faculty_id.is_(None)) & (CourseAssignmentModel.faculty_id == faculty_id)),
+                )
+                .all()
+            )
+            cells = [cls._build_grid_cell(e) for e in entries]
+
+        return TimetableViewResponse(
+            view_type="faculty",
+            entity_id=fac.id,
+            entity_name=fac.name,
+            academic_term=tts[0].academic_term if tts else (academic_term or "No timetable generated"),
+            cells=cells,
+        )
+
+    @classmethod
+    def get_laboratory_timetable(
+        cls, db: Session, lab_id: str, academic_term: Optional[str] = None
+    ) -> TimetableViewResponse:
+        lab = db.query(LaboratoryModel).filter(LaboratoryModel.id == lab_id).first()
+        if not lab:
+            raise ValueError(f"Laboratory {lab_id} not found")
+
+        tts = cls.get_active_timetables(db, academic_term=academic_term)
+        cells = []
+        if tts:
+            tt_ids = [t.id for t in tts]
+            entries = (
+                db.query(TimetableEntryModel)
+                .filter(
+                    TimetableEntryModel.timetable_id.in_(tt_ids),
+                    TimetableEntryModel.laboratory_id == lab_id,
+                )
+                .all()
+            )
+            cells = [cls._build_grid_cell(e) for e in entries]
+
+        return TimetableViewResponse(
+            view_type="laboratory",
+            entity_id=lab.id,
+            entity_name=lab.name,
+            academic_term=tts[0].academic_term if tts else (academic_term or "No timetable generated"),
+            cells=cells,
+        )
+
+    @classmethod
+    def get_department_timetable(
+        cls, db: Session, department_id: str, academic_term: Optional[str] = None
+    ) -> TimetableViewResponse:
+        dept = db.query(DepartmentModel).filter(DepartmentModel.id == department_id).first()
+        if not dept:
+            raise ValueError(f"Department {department_id} not found")
+
+        tts = cls.get_active_timetables(db, academic_term=academic_term)
+        cells = []
+        if tts:
+            tt_ids = [t.id for t in tts]
+            entries = (
+                db.query(TimetableEntryModel)
+                .join(CourseAssignmentModel)
+                .join(SectionModel)
+                .filter(
+                    TimetableEntryModel.timetable_id.in_(tt_ids),
+                    SectionModel.department_id == department_id,
+                )
+                .all()
+            )
+            cells = [cls._build_grid_cell(e) for e in entries]
+
+        return TimetableViewResponse(
+            view_type="department",
+            entity_id=dept.id,
+            entity_name=dept.name,
+            academic_term=tts[0].academic_term if tts else (academic_term or "No timetable generated"),
+            cells=cells,
+        )
+
+    @classmethod
+    def edit_timetable_entry(
+        cls,
+        db: Session,
+        entry_id: str,
+        update: TimetableEntryUpdate,
+    ) -> ManualEditResponse:
+        """
+        Moves/reassigns a timetable entry.
+        Strict Revalidation:
+        1. Copies current timetable entries into test ScheduledSlot objects with the proposed edit.
+        2. Evaluates the independent TimetableValidator across the entire timetable.
+        3. If any hard constraint fails, rejects the change with HTTP 409 Conflict.
+        4. If 100% conflict-free, commits the modification to the database.
+        """
+        target_entry = db.query(TimetableEntryModel).filter(TimetableEntryModel.id == entry_id).first()
+        if not target_entry:
+            return ManualEditResponse(success=False, message=f"Entry {entry_id} not found")
+
+        all_entries = db.query(TimetableEntryModel).filter(
+            TimetableEntryModel.timetable_id == target_entry.timetable_id
+        ).all()
+
+        # Load the actual TimeGridConfig, academic_term, and external cross-branch commitments
+        tt = target_entry.timetable
+        config_id = tt.optimization_run.config_id if (tt and tt.optimization_run) else None
+        academic_term = tt.academic_term if tt else None
+        inputs = DatabaseAdapter.load_optimizer_inputs(
+            db,
+            config_id=config_id,
+            academic_term=academic_term,
+            academic_year_id=tt.academic_year_id if tt else None,
+            include_external_commitments=True,
+            exclude_timetable_id=tt.id if tt else None,
+        )
+
+        # Build hypothetical schedule with per-assignment session index matching DataPreprocessor
+        asg_counter: Dict[str, int] = {}
+        proposed_slots: List[ScheduledSlot] = []
+        for e in all_entries:
+            asg = e.assignment
+            sub = asg.subject
+            asg_counter[asg.id] = asg_counter.get(asg.id, 0) + 1
+            sess_idx = asg_counter[asg.id]
+
+            # Check if this is the target entry being modified
+            day = update.day if e.id == entry_id else e.day
+            start_p = update.start_period if e.id == entry_id else e.start_period
+            lab_id = update.laboratory_id if (e.id == entry_id and update.laboratory_id is not None) else e.laboratory_id
+            effective_fac_id = e.faculty_id or asg.faculty_id or ""
+
+            periods = list(range(start_p, start_p + e.duration))
+            slot = ScheduledSlot(
+                session_id=f"{asg.id}_S{sess_idx}",
+                assignment_id=asg.id,
+                subject_id=asg.subject_id,
+                section_id=asg.section_id,
+                faculty_id=effective_fac_id,
+                day=day,
+                start_period=start_p,
+                duration=e.duration,
+                periods=periods,
+                subject_type=SubjectType(sub.subject_type),
+                classroom_id=e.classroom_id,
+                lab_id=lab_id,
+                batch_id=asg.batch_id,
+            )
+            proposed_slots.append(slot)
+
+        # Independent revalidation (including cross-branch commitments and workload limits)
+        pre = DataPreprocessor(
+            inputs["time_config"],
+            inputs["sections"],
+            inputs["laboratories"],
+            inputs["subjects"],
+            inputs["assignments"],
+            inputs["faculty_eligibility"],
+            inputs["faculty_availability"],
+            batches=inputs["batches"],
+            faculty=inputs["faculty"],
+            external_lab_blocks=inputs["external_lab_blocks"],
+        )
+        sessions = pre.generate_sessions()
+
+        validator = TimetableValidator(
+            time_config=inputs["time_config"],
+            sessions=sessions,
+            sections=inputs["sections"],
+            laboratories=inputs["laboratories"],
+            subjects=inputs["subjects"],
+            faculty_availability={k: v.unavailable_slots for k, v in inputs["faculty_availability"].items()},
+            faculty_eligibility={k: v.eligible_subject_ids for k, v in inputs["faculty_eligibility"].items()},
+            faculty=inputs["faculty"],
+            external_lab_blocks=inputs["external_lab_blocks"],
+        )
+
+        tt_is_partial = False
+        if tt and tt.optimization_run and tt.optimization_run.validation_report_json:
+            try:
+                tt_is_partial = bool(json.loads(tt.optimization_run.validation_report_json).get("is_partial", False))
+            except Exception:
+                tt_is_partial = False
+
+        report = validator.validate(proposed_slots, allow_partial=tt_is_partial)
+
+        if not report.is_valid:
+            # Reject change, keep DB untouched
+            return ManualEditResponse(
+                success=False,
+                message="Manual edit rejected: hard constraints violated.",
+                updated_entry=None,
+                conflict_details=report.violation_details,
+            )
+
+        # Success: commit the edit
+        target_entry.day = update.day
+        target_entry.start_period = update.start_period
+        if update.laboratory_id is not None:
+            target_entry.laboratory_id = update.laboratory_id
+
+        db.commit()
+        db.refresh(target_entry)
+
+        entry_dto = TimetableEntryRead.model_validate(target_entry)
+        return ManualEditResponse(
+            success=True,
+            message="Timetable entry successfully updated and revalidated.",
+            updated_entry=entry_dto,
+            conflict_details=[],
+        )
+
+    @classmethod
+    def get_latest_analytics(
+        cls, db: Session, academic_term: Optional[str] = None
+    ) -> DashboardAnalyticsResponse:
+        """Computes live analytics from the latest persisted timetable and optimization run."""
+        runs = cls.get_runs(db, academic_term=academic_term)
+        latest_run = runs[0] if runs else None
+        tt = cls.get_latest_timetable(db, academic_term=academic_term)
+
+        if not tt and not latest_run:
+            return DashboardAnalyticsResponse(has_timetable=False, academic_term=academic_term)
+
+        labs_by_id = {l.id: l for l in db.query(LaboratoryModel).all()}
+        fac_by_id = {f.id: f for f in db.query(FacultyModel).all()}
+
+        val_data = {}
+        if latest_run and latest_run.validation_report_json:
+            try:
+                val_data = json.loads(latest_run.validation_report_json)
+            except Exception:
+                val_data = {}
+
+        if not tt:
+            return DashboardAnalyticsResponse(
+                has_timetable=False,
+                academic_term=val_data.get("academic_term", academic_term),
+                latest_run_id=latest_run.id if latest_run else None,
+                latest_status=latest_run.status if latest_run else None,
+                is_valid=val_data.get("is_valid"),
+                hard_violations_count=val_data.get("hard_violations_count"),
+                solve_time_seconds=latest_run.solve_time_seconds if latest_run else None,
+                objective_value=latest_run.objective_value if latest_run else None,
+                is_partial=bool(val_data.get("is_partial", False)),
+                diagnosis_report=val_data.get("diagnosis_report"),
+            )
+
+        entries = db.query(TimetableEntryModel).filter(TimetableEntryModel.timetable_id == tt.id).all()
+        lab_counts: Dict[str, int] = {l_id: 0 for l_id in labs_by_id}
+        fac_counts: Dict[str, int] = {}
+
+        for e in entries:
+            if e.laboratory_id and e.laboratory_id in lab_counts:
+                lab_counts[e.laboratory_id] += e.duration
+            fac_id = e.faculty_id or e.assignment.faculty_id
+            if fac_id:
+                fac_counts[fac_id] = fac_counts.get(fac_id, 0) + e.duration
+
+        # Expected sessions count for this term
+        inputs = DatabaseAdapter.load_optimizer_inputs(db, academic_term=tt.academic_term)
+        expected_sessions = len(
+            DataPreprocessor(
+                inputs["time_config"],
+                inputs["sections"],
+                inputs["laboratories"],
+                inputs["subjects"],
+                inputs["assignments"],
+                inputs["faculty_eligibility"],
+                inputs["faculty_availability"],
+                batches=inputs["batches"],
+            ).generate_sessions()
+        )
+
+        lab_items = [
+            AnalyticsItem(
+                id=l_id,
+                name=labs_by_id[l_id].name,
+                periods=cnt,
+                capacity=labs_by_id[l_id].capacity,
+            )
+            for l_id, cnt in lab_counts.items()
+        ]
+        fac_items = sorted(
+            [
+                AnalyticsItem(
+                    id=f_id,
+                    name=fac_by_id[f_id].name if f_id in fac_by_id else f_id,
+                    periods=cnt,
+                )
+                for f_id, cnt in fac_counts.items()
+            ],
+            key=lambda x: x.periods,
+            reverse=True,
+        )
+
+        run_obj = tt.optimization_run
+        tt_val = {}
+        if run_obj and run_obj.validation_report_json:
+            try:
+                tt_val = json.loads(run_obj.validation_report_json)
+            except Exception:
+                tt_val = {}
+
+        return DashboardAnalyticsResponse(
+            has_timetable=True,
+            academic_term=tt.academic_term,
+            timetable_id=tt.id,
+            latest_run_id=run_obj.id if run_obj else None,
+            latest_status=run_obj.status if run_obj else None,
+            is_valid=tt_val.get("is_valid"),
+            hard_violations_count=tt_val.get("hard_violations_count"),
+            solve_time_seconds=run_obj.solve_time_seconds if run_obj else None,
+            objective_value=run_obj.objective_value if run_obj else None,
+            is_partial=bool(tt_val.get("is_partial", False)),
+            total_slots_scheduled=len(entries),
+            expected_slots=expected_sessions,
+            lab_utilization=lab_items,
+            faculty_workload=fac_items,
+            diagnosis_report=tt_val.get("diagnosis_report"),
+        )
+
+    @classmethod
+    def run_live_benchmark(
+        cls, db: Session, academic_term: Optional[str] = None, random_seed: int = 42
+    ) -> BenchmarkComparisonResponse:
+        """Runs CP-SAT and Greedy Baseline on identical DB inputs for live comparison."""
+        resolved_term = academic_term
+        if not resolved_term:
+            first_ay = db.query(AcademicYearModel).first()
+            resolved_term = first_ay.academic_term if first_ay else "UNSPECIFIED"
+
+        inputs = DatabaseAdapter.load_optimizer_inputs(db, academic_term=resolved_term)
+        weights = inputs["weights"]
+
+        opt = TimetableOptimizer(
+            time_config=inputs["time_config"],
+            departments=inputs["departments"],
+            sections=inputs["sections"],
+            batches=inputs["batches"],
+            laboratories=inputs["laboratories"],
+            subjects=inputs["subjects"],
+            faculty=inputs["faculty"],
+            faculty_eligibility=inputs["faculty_eligibility"],
+            faculty_availability=inputs["faculty_availability"],
+            assignments=inputs["assignments"],
+            weights=weights,
+        )
+        res_cpsat = opt.solve(time_limit_seconds=15.0, random_seed=random_seed)
+
+        greedy = GreedyBaselineScheduler(
+            time_config=inputs["time_config"],
+            departments=inputs["departments"],
+            sections=inputs["sections"],
+            batches=inputs["batches"],
+            laboratories=inputs["laboratories"],
+            subjects=inputs["subjects"],
+            faculty=inputs["faculty"],
+            faculty_eligibility=inputs["faculty_eligibility"],
+            faculty_availability=inputs["faculty_availability"],
+            assignments=inputs["assignments"],
+        )
+        res_greedy = greedy.schedule()
+
+        sessions = opt.preprocessor.generate_sessions()
+        evaluator = ScheduleEvaluator(inputs["time_config"], sessions, weights=weights)
+        cpsat_soft = evaluator.evaluate(res_cpsat.schedule)
+        greedy_soft = evaluator.evaluate(res_greedy.schedule)
+
+        components = [
+            BenchmarkComponentMetric(
+                constraint_id="S1",
+                name="Faculty Idle Gaps",
+                weight=weights.w_faculty_gaps,
+                cpsat_raw=cpsat_soft.s1_faculty_gaps,
+                cpsat_weighted=cpsat_soft.s1_faculty_gaps * weights.w_faculty_gaps,
+                greedy_raw=greedy_soft.s1_faculty_gaps,
+                greedy_weighted=greedy_soft.s1_faculty_gaps * weights.w_faculty_gaps,
+            ),
+            BenchmarkComponentMetric(
+                constraint_id="S2",
+                name="Consecutive Load (>3h)",
+                weight=weights.w_consecutive_workload,
+                cpsat_raw=cpsat_soft.s2_consecutive_workload,
+                cpsat_weighted=cpsat_soft.s2_consecutive_workload * weights.w_consecutive_workload,
+                greedy_raw=greedy_soft.s2_consecutive_workload,
+                greedy_weighted=greedy_soft.s2_consecutive_workload * weights.w_consecutive_workload,
+            ),
+            BenchmarkComponentMetric(
+                constraint_id="S3",
+                name="Faculty Daily Overload (>4h)",
+                weight=weights.w_daily_workload_balance,
+                cpsat_raw=cpsat_soft.s3_daily_overload,
+                cpsat_weighted=cpsat_soft.s3_daily_overload * weights.w_daily_workload_balance,
+                greedy_raw=greedy_soft.s3_daily_overload,
+                greedy_weighted=greedy_soft.s3_daily_overload * weights.w_daily_workload_balance,
+            ),
+            BenchmarkComponentMetric(
+                constraint_id="S4",
+                name="Weekly Workload Balance",
+                weight=weights.w_weekly_workload_balance,
+                cpsat_raw=cpsat_soft.s4_workload_variance,
+                cpsat_weighted=cpsat_soft.s4_workload_variance * weights.w_weekly_workload_balance,
+                greedy_raw=greedy_soft.s4_workload_variance,
+                greedy_weighted=greedy_soft.s4_workload_variance * weights.w_weekly_workload_balance,
+            ),
+            BenchmarkComponentMetric(
+                constraint_id="S5",
+                name="Subject Day Clustering",
+                weight=weights.w_subject_distribution,
+                cpsat_raw=cpsat_soft.s5_subject_distribution_excess,
+                cpsat_weighted=cpsat_soft.s5_subject_distribution_excess * weights.w_subject_distribution,
+                greedy_raw=greedy_soft.s5_subject_distribution_excess,
+                greedy_weighted=greedy_soft.s5_subject_distribution_excess * weights.w_subject_distribution,
+            ),
+            BenchmarkComponentMetric(
+                constraint_id="S6",
+                name="Undesirable Slots",
+                weight=weights.w_undesirable_slots,
+                cpsat_raw=cpsat_soft.s6_undesirable_slots,
+                cpsat_weighted=cpsat_soft.s6_undesirable_slots * weights.w_undesirable_slots,
+                greedy_raw=greedy_soft.s6_undesirable_slots,
+                greedy_weighted=greedy_soft.s6_undesirable_slots * weights.w_undesirable_slots,
+            ),
+            BenchmarkComponentMetric(
+                constraint_id="S7",
+                name="Lab Fragmentation",
+                weight=weights.w_lab_fragmentation,
+                cpsat_raw=cpsat_soft.s7_lab_fragmentation,
+                cpsat_weighted=cpsat_soft.s7_lab_fragmentation * weights.w_lab_fragmentation,
+                greedy_raw=greedy_soft.s7_lab_fragmentation,
+                greedy_weighted=greedy_soft.s7_lab_fragmentation * weights.w_lab_fragmentation,
+            ),
+            BenchmarkComponentMetric(
+                constraint_id="S8",
+                name="Student Section Gaps",
+                weight=weights.w_section_gaps,
+                cpsat_raw=cpsat_soft.s8_section_gaps,
+                cpsat_weighted=cpsat_soft.s8_section_gaps * weights.w_section_gaps,
+                greedy_raw=greedy_soft.s8_section_gaps,
+                greedy_weighted=greedy_soft.s8_section_gaps * weights.w_section_gaps,
+            ),
+        ]
+
+        reduction = None
+        if res_greedy.is_feasible and greedy_soft.total_weighted_penalty > 0:
+            reduction = round(
+                ((greedy_soft.total_weighted_penalty - cpsat_soft.total_weighted_penalty) / greedy_soft.total_weighted_penalty) * 100.0,
+                1,
+            )
+
+        return BenchmarkComparisonResponse(
+            academic_term=resolved_term,
+            random_seed=random_seed,
+            cpsat=BenchmarkAlgorithmSummary(
+                status=res_cpsat.status.value,
+                hard_violations=res_cpsat.validation_report.hard_violations_count if res_cpsat.validation_report else -1,
+                scheduled_sessions=len(res_cpsat.schedule),
+                total_sessions=len(sessions),
+                execution_time_ms=round(res_cpsat.solve_time_seconds * 1000, 2),
+                total_weighted_penalty=cpsat_soft.total_weighted_penalty,
+            ),
+            greedy=BenchmarkAlgorithmSummary(
+                status="FEASIBLE" if res_greedy.is_feasible else "INFEASIBLE",
+                hard_violations=res_greedy.validation_report.hard_violations_count if res_greedy.validation_report else -1,
+                scheduled_sessions=res_greedy.scheduled_sessions_count,
+                total_sessions=res_greedy.total_requested_sessions,
+                execution_time_ms=round(res_greedy.solve_time_seconds * 1000, 2),
+                total_weighted_penalty=greedy_soft.total_weighted_penalty,
+            ),
+            penalty_reduction_percent=reduction,
+            components=components,
+        )
+

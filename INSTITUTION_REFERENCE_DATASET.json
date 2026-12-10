@@ -1,0 +1,182 @@
+{
+  "metadata": {
+    "name": "Institution Reference Dataset (I-II CSE, W.E.F. 19-2-2024)",
+    "source": "Institution Reference Timetable PDF (CSE-A through CSE-G)",
+    "status": "PREPARED_FOR_APPROVAL_NOT_EXECUTED",
+    "levels_included": [
+      "level_1_single_section (CSE-A)",
+      "level_2_full_academic_year (CSE-A through CSE-G)"
+    ],
+    "level_3_excluded": true,
+    "unresolved_ambiguities": [
+      "Lab room inventory/capacities for CHE LAB, CE LAB, EEEWS LAB, and 5 of 7 CP LAB entries are blank in PDF.",
+      "Section and batch student counts are not specified in PDF.",
+      "Faculty max_daily_periods, max_weekly_periods, and unavailable slots are not specified in PDF.",
+      "CHE/CE LAB straddles the 12.20-1.10 lunch break (periods 2 and 4) in 6 instances across CSE-B, D, E, F, G.",
+      "BEEE and EEEWS list co-teaching pairs (Faculty A / Faculty B); current CourseAssignment schema supports only 1 faculty_id per session.",
+      "DA (2/wk) and LIB (1/wk) appear in the grid with no subject code or faculty in ALLOTED FACULTIES.",
+      "NSS lists Dr T Sujan Kumar for all 7 sections, with CSE-B, D, E, G overlapping at SAT 5-6.",
+      "Minor PDF inconsistencies: M Kalpanna (CSE-F) vs M Kalpana (CSE-G); CSE-E has CHE=3, DA=3; CSE-F has DS=3, BEEE=3."
+    ]
+  },
+  "time_grid": {
+    "days": [0, 1, 2, 3, 4, 5],
+    "day_names": ["MON", "TUE", "WED", "THU", "FRI", "SAT"],
+    "periods_per_day": 7,
+    "break_periods": [3],
+    "period_timings": [
+      "9.50-10.40",
+      "10.40-11.30",
+      "11.30-12.20",
+      "12.20-1.10 (BREAK)",
+      "1.10-2.00",
+      "2.00-2.50",
+      "2.50-3.40"
+    ],
+    "teachable_periods_per_week": 36
+  },
+  "department": {
+    "id": "DEP_CSE",
+    "code": "CSE",
+    "name": "Computer Science and Engineering"
+  },
+  "academic_year": {
+    "id": "AY_CSE_Y1_S2",
+    "department_id": "DEP_CSE",
+    "year_number": 1,
+    "semester": 2,
+    "academic_term": "I-II (W.E.F 19-2-2024)"
+  },
+  "classrooms": [
+    {"id": "CR_7201", "name": "Room 7201 (CSE-A)", "capacity": null},
+    {"id": "CR_7203", "name": "Room 7203 (CSE-B)", "capacity": null},
+    {"id": "CR_7204", "name": "Room 7204 (CSE-C)", "capacity": null},
+    {"id": "CR_7205", "name": "Room 7205 (CSE-D)", "capacity": null},
+    {"id": "CR_7206", "name": "Room 7206 (CSE-E)", "capacity": null},
+    {"id": "CR_7207", "name": "Room 7207 (CSE-F)", "capacity": null},
+    {"id": "CR_7208", "name": "Room 7208 (CSE-G)", "capacity": null}
+  ],
+  "sections": [
+    {"id": "SEC_CSE_A", "name": "CSE-A", "department_id": "DEP_CSE", "academic_year_id": "AY_CSE_Y1_S2", "fixed_classroom_id": "CR_7201", "student_count": null, "year_in_charge": "D Shahin"},
+    {"id": "SEC_CSE_B", "name": "CSE-B", "department_id": "DEP_CSE", "academic_year_id": "AY_CSE_Y1_S2", "fixed_classroom_id": "CR_7203", "student_count": null, "year_in_charge": "D Shahin"},
+    {"id": "SEC_CSE_C", "name": "CSE-C", "department_id": "DEP_CSE", "academic_year_id": "AY_CSE_Y1_S2", "fixed_classroom_id": "CR_7204", "student_count": null, "year_in_charge": "D Shahin"},
+    {"id": "SEC_CSE_D", "name": "CSE-D", "department_id": "DEP_CSE", "academic_year_id": "AY_CSE_Y1_S2", "fixed_classroom_id": "CR_7205", "student_count": null, "year_in_charge": "D Shahin"},
+    {"id": "SEC_CSE_E", "name": "CSE-E", "department_id": "DEP_CSE", "academic_year_id": "AY_CSE_Y1_S2", "fixed_classroom_id": "CR_7206", "student_count": null, "year_in_charge": "D Shahin"},
+    {"id": "SEC_CSE_F", "name": "CSE-F", "department_id": "DEP_CSE", "academic_year_id": "AY_CSE_Y1_S2", "fixed_classroom_id": "CR_7207", "student_count": null, "year_in_charge": "D Shahin"},
+    {"id": "SEC_CSE_G", "name": "CSE-G", "department_id": "DEP_CSE", "academic_year_id": "AY_CSE_Y1_S2", "fixed_classroom_id": "CR_7208", "student_count": null, "year_in_charge": "D Shahin"}
+  ],
+  "batches": [
+    {"id": "SEC_CSE_A_B1", "section_id": "SEC_CSE_A", "name": "Batch 1 (CHE/CE Split)", "student_count": null},
+    {"id": "SEC_CSE_A_B2", "section_id": "SEC_CSE_A", "name": "Batch 2 (CHE/CE Split)", "student_count": null},
+    {"id": "SEC_CSE_B_B1", "section_id": "SEC_CSE_B", "name": "Batch 1 (CHE/CE Split)", "student_count": null},
+    {"id": "SEC_CSE_B_B2", "section_id": "SEC_CSE_B", "name": "Batch 2 (CHE/CE Split)", "student_count": null},
+    {"id": "SEC_CSE_C_B1", "section_id": "SEC_CSE_C", "name": "Batch 1 (CHE/CE Split)", "student_count": null},
+    {"id": "SEC_CSE_C_B2", "section_id": "SEC_CSE_C", "name": "Batch 2 (CHE/CE Split)", "student_count": null},
+    {"id": "SEC_CSE_D_B1", "section_id": "SEC_CSE_D", "name": "Batch 1 (CHE/CE Split)", "student_count": null},
+    {"id": "SEC_CSE_D_B2", "section_id": "SEC_CSE_D", "name": "Batch 2 (CHE/CE Split)", "student_count": null},
+    {"id": "SEC_CSE_E_B1", "section_id": "SEC_CSE_E", "name": "Batch 1 (CHE/CE Split)", "student_count": null},
+    {"id": "SEC_CSE_E_B2", "section_id": "SEC_CSE_E", "name": "Batch 2 (CHE/CE Split)", "student_count": null},
+    {"id": "SEC_CSE_F_B1", "section_id": "SEC_CSE_F", "name": "Batch 1 (CHE/CE Split)", "student_count": null},
+    {"id": "SEC_CSE_F_B2", "section_id": "SEC_CSE_F", "name": "Batch 2 (CHE/CE Split)", "student_count": null},
+    {"id": "SEC_CSE_G_B1", "section_id": "SEC_CSE_G", "name": "Batch 1 (CHE/CE Split)", "student_count": null},
+    {"id": "SEC_CSE_G_B2", "section_id": "SEC_CSE_G", "name": "Batch 2 (CHE/CE Split)", "student_count": null}
+  ],
+  "laboratories_from_pdf": {
+    "documented_venues": [
+      {"id": "LAB_CP_VII_GF", "name": "CP LAB: VII BLOCK GROUND FLOOR", "lab_type": "CP_LAB", "capacity": null, "referenced_by": "CSE-C"},
+      {"id": "LAB_CP_IX_4F", "name": "CP LAB: IX BLOCK IV FLOOR", "lab_type": "CP_LAB", "capacity": null, "referenced_by": "CSE-E"}
+    ],
+    "missing_in_pdf_requiring_confirmation": [
+      {"lab_type": "CHEM_LAB", "used_by_subject": "CH23ABS102", "note": "Venue and room count not listed in PDF"},
+      {"lab_type": "ENG_LAB", "used_by_subject": "EG23AHS102", "note": "Venue and room count not listed in PDF"},
+      {"lab_type": "EEE_WORKSHOP", "used_by_subject": "EE23AES102", "note": "Venue and room count not listed in PDF"}
+    ]
+  },
+  "subjects": [
+    {"id": "SUB_EE23AES101", "code": "EE23AES101", "short": "BEEE", "name": "Basic Electrical & Electronics Engineering", "subject_type": "THEORY", "required_lab_type": null, "co_taught": true},
+    {"id": "SUB_EG23AHS101", "code": "EG23AHS101", "short": "CE", "name": "Communicative English", "subject_type": "THEORY", "required_lab_type": null, "co_taught": false},
+    {"id": "SUB_CS23AES201", "code": "CS23AES201", "short": "DS", "name": "Data Structures/Core", "subject_type": "THEORY", "required_lab_type": null, "co_taught": false},
+    {"id": "SUB_MA23ABS201", "code": "MA23ABS201", "short": "DEVC", "name": "Differential Equations & Vector Calculus", "subject_type": "THEORY", "required_lab_type": null, "co_taught": false},
+    {"id": "SUB_CH23ABS101", "code": "CH23ABS101", "short": "CHE", "name": "Engineering Chemistry", "subject_type": "THEORY", "required_lab_type": null, "co_taught": false},
+    {"id": "SUB_EG23AHS102", "code": "EG23AHS102", "short": "CE LAB", "name": "Communicative English Lab", "subject_type": "PRACTICAL", "required_lab_type": "ENG_LAB", "co_taught": false},
+    {"id": "SUB_CS23AES202", "code": "CS23AES202", "short": "DS LAB", "name": "Data Structures lab/Core Lab", "subject_type": "PRACTICAL", "required_lab_type": "CP_LAB", "co_taught": false},
+    {"id": "SUB_EE23AES102", "code": "EE23AES102", "short": "EEEWS", "name": "Electrical and Electronics Engineering Workshop", "subject_type": "PRACTICAL", "required_lab_type": "EEE_WORKSHOP", "co_taught": true},
+    {"id": "SUB_CH23ABS102", "code": "CH23ABS102", "short": "CHE LAB", "name": "Engineering Chemistry lab", "subject_type": "PRACTICAL", "required_lab_type": "CHEM_LAB", "co_taught": false},
+    {"id": "SUB_CH23ABS106", "code": "CH23ABS106", "short": "NSS", "name": "NSS/NCC/Scouts & Guides/Community Service", "subject_type": "THEORY", "required_lab_type": null, "co_taught": false}
+  ],
+  "faculty": [
+    {"id": "FAC_P_SURESH", "name": "Dr P Suresh", "sections": ["CSE-A"]},
+    {"id": "FAC_M_BALA_MURALI", "name": "M Bala Murali", "sections": ["CSE-A", "CSE-B"]},
+    {"id": "FAC_N_M_GIRISH_KUMAR", "name": "N M Girish Kumar", "sections": ["CSE-B"]},
+    {"id": "FAC_G_DILLI_BABU", "name": "G Dilli Babu", "sections": ["CSE-C"]},
+    {"id": "FAC_S_MOHAN_RAO", "name": "S Mohan Rao", "sections": ["CSE-C"]},
+    {"id": "FAC_M_JYOTHSNA_DEVI", "name": "M Jyothsna Devi", "sections": ["CSE-D"]},
+    {"id": "FAC_P_SREENIVASULU", "name": "P Sreenivasulu", "sections": ["CSE-D", "CSE-E"]},
+    {"id": "FAC_P_SUNEETHA", "name": "P Suneetha", "sections": ["CSE-E"]},
+    {"id": "FAC_R_SIREESHA", "name": "R Sireesha", "sections": ["CSE-F"]},
+    {"id": "FAC_M_KALPANA", "name": "M Kalpana", "sections": ["CSE-F", "CSE-G"], "pdf_variants": ["M KALPANNA", "M KALPANA"]},
+    {"id": "FAC_P_V_VARAPRASAD", "name": "P V Varaprasad", "sections": ["CSE-G"]},
+    {"id": "FAC_T_MURARI", "name": "Dr T Murari", "sections": ["CSE-A"]},
+    {"id": "FAC_M_KALYAN_KUMAR", "name": "Dr M Kalyan Kumar", "sections": ["CSE-B", "CSE-F"]},
+    {"id": "FAC_T_YUGANDHAR", "name": "T Yugandhar", "sections": ["CSE-C"]},
+    {"id": "FAC_K_NAGARJUNA", "name": "K Nagarjuna", "sections": ["CSE-D"]},
+    {"id": "FAC_C_NAGENDRA_REDDY", "name": "C Nagendra Reddy", "sections": ["CSE-E"]},
+    {"id": "FAC_B_PRAVEEN", "name": "B Praveen", "sections": ["CSE-G"]},
+    {"id": "FAC_M_VIKRAM", "name": "Dr M Vikram", "sections": ["CSE-A", "CSE-B"]},
+    {"id": "FAC_R_SURESH", "name": "Dr R Suresh", "sections": ["CSE-C", "CSE-D"]},
+    {"id": "FAC_D_SHAHIN", "name": "D Shahin", "sections": ["CSE-E", "CSE-F"]},
+    {"id": "FAC_G_SANDEEP_REDDY", "name": "G Sandeep Kumar Reddy", "sections": ["CSE-G"]},
+    {"id": "FAC_K_SIVA_KUMAR", "name": "Mr K Siva Kumar", "sections": ["CSE-A"]},
+    {"id": "FAC_S_SUDHAKAR_REDDY", "name": "Dr S Sudhakar Reddy", "sections": ["CSE-B"]},
+    {"id": "FAC_M_NAGAMUNI", "name": "M Nagamuni", "sections": ["CSE-C"]},
+    {"id": "FAC_P_MANINAGA_KUMAR", "name": "Dr P Maninaga Kumar", "sections": ["CSE-D"]},
+    {"id": "FAC_A_THRIVENI", "name": "Mrs A Thriveni", "sections": ["CSE-E"]},
+    {"id": "FAC_T_RAMANJANEYULU", "name": "Dr T Ramanjaneyulu", "sections": ["CSE-F"]},
+    {"id": "FAC_S_BALAKRISHNA", "name": "Dr S Balakrishna", "sections": ["CSE-G"]},
+    {"id": "FAC_T_CHANDRAIAH", "name": "Dr T Chandraiah", "sections": ["CSE-A"]},
+    {"id": "FAC_K_ROJA", "name": "Dr K Roja", "sections": ["CSE-B", "CSE-F"]},
+    {"id": "FAC_M_ASWINI", "name": "M Aswini", "sections": ["CSE-C"]},
+    {"id": "FAC_A_VARA_PRASAD", "name": "Dr A Vara Prasad", "sections": ["CSE-D"]},
+    {"id": "FAC_P_RAVI_KUMAR", "name": "P Ravi Kumar", "sections": ["CSE-E"]},
+    {"id": "FAC_T_ANKAIAH", "name": "T Ankaiah", "sections": ["CSE-G"]},
+    {"id": "FAC_T_SUJAN_KUMAR", "name": "Dr T Sujan Kumar", "sections": ["CSE-A", "CSE-B", "CSE-C", "CSE-D", "CSE-E", "CSE-F", "CSE-G"]}
+  ],
+  "section_curricula_from_pdf": {
+    "SEC_CSE_A": {
+      "theory": [
+        {"subject_id": "SUB_MA23ABS201", "weekly_periods": 6, "block_size": 1, "faculty_ids": ["FAC_K_SIVA_KUMAR"]},
+        {"subject_id": "SUB_CS23AES201", "weekly_periods": 4, "block_size": 1, "faculty_ids": ["FAC_M_VIKRAM"]},
+        {"subject_id": "SUB_CH23ABS101", "weekly_periods": 4, "block_size": 1, "faculty_ids": ["FAC_T_CHANDRAIAH"]},
+        {"subject_id": "SUB_EE23AES101", "weekly_periods": 4, "block_size": 1, "co_faculty_ids": ["FAC_P_SURESH", "FAC_M_BALA_MURALI"]},
+        {"subject_id": "SUB_EG23AHS101", "weekly_periods": 3, "block_size": 1, "faculty_ids": ["FAC_T_MURARI"]},
+        {"subject_id": "SUB_CH23ABS106", "weekly_periods": 2, "block_size": 2, "faculty_ids": ["FAC_T_SUJAN_KUMAR"]}
+      ],
+      "practical_full_section": [
+        {"subject_id": "SUB_CS23AES202", "weekly_periods": 3, "block_size": 3, "faculty_ids": ["FAC_M_VIKRAM"]},
+        {"subject_id": "SUB_EE23AES102", "weekly_periods": 3, "block_size": 3, "co_faculty_ids": ["FAC_P_SURESH", "FAC_M_BALA_MURALI"]}
+      ],
+      "practical_split_batches": [
+        {"batch_id": "SEC_CSE_A_B1", "subject_id": "SUB_CH23ABS102", "weekly_periods": 4, "block_size": 2, "faculty_ids": ["FAC_T_CHANDRAIAH"], "sessions_note": "2x2h/wk alternating with CE LAB"},
+        {"batch_id": "SEC_CSE_A_B2", "subject_id": "SUB_EG23AHS102", "weekly_periods": 4, "block_size": 2, "faculty_ids": ["FAC_T_MURARI"], "sessions_note": "2x2h/wk alternating with CHE LAB"}
+      ],
+      "non_faculty_grid_slots": [
+        {"code": "DA", "weekly_periods": 2, "block_size": 1, "note": "No faculty listed in PDF"},
+        {"code": "LIB", "weekly_periods": 1, "block_size": 1, "note": "No faculty listed in PDF"}
+      ]
+    },
+    "level_2_all_sections_summary": {
+      "CSE-A": {"theory_plus_nss": 23, "labs_3h": 6, "split_lab_2h": 4, "da_lib": 3, "total": 36, "lunch_straddle_labs": 0},
+      "CSE-B": {"theory_plus_nss": 23, "labs_3h": 6, "split_lab_2h": 4, "da_lib": 3, "total": 36, "lunch_straddle_labs": 1},
+      "CSE-C": {"theory_plus_nss": 23, "labs_3h": 6, "split_lab_2h": 4, "da_lib": 3, "total": 36, "lunch_straddle_labs": 0},
+      "CSE-D": {"theory_plus_nss": 23, "labs_3h": 6, "split_lab_2h": 4, "da_lib": 3, "total": 36, "lunch_straddle_labs": 1},
+      "CSE-E": {"theory_plus_nss": 22, "labs_3h": 6, "split_lab_2h": 4, "da_lib": 4, "total": 36, "lunch_straddle_labs": 1},
+      "CSE-F": {"theory_plus_nss": 23, "labs_3h": 6, "split_lab_2h": 4, "da_lib": 3, "total": 36, "lunch_straddle_labs": 1},
+      "CSE-G": {"theory_plus_nss": 23, "labs_3h": 6, "split_lab_2h": 4, "da_lib": 3, "total": 36, "lunch_straddle_labs": 2}
+    }
+  },
+  "workload_config": {
+    "max_daily_periods": 5,
+    "max_weekly_periods": 30,
+    "min_daily_free_periods": 1
+  }
+}

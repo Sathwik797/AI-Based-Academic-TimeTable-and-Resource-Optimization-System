@@ -1,0 +1,13 @@
+sweep_type,param_name,param_value,cpsat_status,cpsat_time_s,cpsat_first_s,cpsat_completeness_pct,cpsat_hard_violations,cpsat_penalty,cpsat_lab_util_mean,cpsat_fac_load_max,greedy_status,greedy_time_s,greedy_completeness_pct,greedy_penalty
+shared_lab_count,labs_per_type,1,UNKNOWN,36.5764,,0.0,,,,,INCOMPLETE,0.048049,90.62,768
+shared_lab_count,labs_per_type,2,OPTIMAL,26.9865,15.6207,100.0,0,0,16,16,FEASIBLE,0.064119,100.0,859
+shared_lab_count,labs_per_type,3,OPTIMAL,20.7338,16.9136,100.0,0,0,10.67,16,FEASIBLE,0.063588,100.0,854
+shared_lab_count,labs_per_type,4,OPTIMAL,23.6242,16.678,100.0,0,0,8,16,FEASIBLE,0.040611,100.0,880
+eligibility_restrictiveness,eligibility_pool_size,1,OPTIMAL,23.319,15.3126,100.0,0,0,16,16,FEASIBLE,0.060468,100.0,867
+eligibility_restrictiveness,eligibility_pool_size,2,OPTIMAL,24.6791,16.678,100.0,0,0,16,16,FEASIBLE,0.049384,100.0,867
+eligibility_restrictiveness,eligibility_pool_size,3,OPTIMAL,26.3577,15.8458,100.0,0,0,16,16,FEASIBLE,0.052777,100.0,859
+eligibility_restrictiveness,eligibility_pool_size,5,OPTIMAL,30.443,21.2115,100.0,0,0,16,16,FEASIBLE,0.062822,100.0,864
+external_branch_contention,external_block_ratio,0.0,OPTIMAL,29.792,21.4129,100.0,0,0,16,17,FEASIBLE,0.050781,100.0,855
+external_branch_contention,external_block_ratio,0.1,FEASIBLE,36.2314,17.4147,100.0,0,14,16,16,FEASIBLE,0.079283,100.0,863
+external_branch_contention,external_block_ratio,0.25,UNKNOWN,36.2864,,0.0,,,,,INCOMPLETE,0.069781,98.44,867
+external_branch_contention,external_block_ratio,0.4,UNKNOWN,36.4915,,0.0,,,,,INCOMPLETE,0.081529,91.41,692
