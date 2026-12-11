@@ -9,32 +9,23 @@ Verifies that:
 6. Generated schedule persists back into Timetable and TimetableEntry tables.
 """
 import pytest
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 from backend.adapter import DatabaseAdapter
-from backend.database import Base
 from backend.models import (
     ClassroomModel,
     DepartmentModel,
+    OptimizationRunModel,
     SectionModel,
     TimetableEntryModel,
     TimetableModel,
 )
-from backend.seed import seed_database
 from optimizer.engine import SolverStatus, TimetableOptimizer
 
 
 @pytest.fixture
-def db_session():
-    """In-memory SQLite session for isolated database testing."""
-    engine = create_engine("sqlite:///:memory:")
-    Base.metadata.create_all(bind=engine)
-    Session = sessionmaker(bind=engine)
-    session = Session()
-
-    seed_database(db=session)
-    yield session
-    session.close()
+def db_session(database_factory):
+    with database_factory() as (_, sessions):
+        with sessions() as session:
+            yield session
 
 
 def test_seed_record_counts(db_session):
@@ -92,6 +83,16 @@ def test_database_to_optimizer_roundtrip(db_session):
     assert result.validation_report.is_valid is True
     assert result.validation_report.hard_violations_count == 0
     assert len(result.schedule) == 64
+
+    # A timetable must reference a real optimization run (foreign keys are enforced).
+    db_session.add(OptimizationRunModel(
+        id="RUN_TEST_001",
+        config_id="CONFIG_DEFAULT",
+        status=result.status.value,
+        solve_time_seconds=result.solve_time_seconds,
+        objective_value=result.objective_value,
+    ))
+    db_session.flush()
 
     # Save to database
     tt_model = DatabaseAdapter.save_timetable(

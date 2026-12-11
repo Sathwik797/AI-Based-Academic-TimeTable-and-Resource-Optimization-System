@@ -49,10 +49,11 @@ class DatabaseAdapter:
         academic_term: str,
         exclude_academic_year_id: Optional[str] = None,
         exclude_timetable_id: Optional[str] = None,
+        exclude_section_ids: Optional[Set[str]] = None,
     ) -> Tuple[Dict[str, Set[Tuple[int, int]]], Dict[str, Set[Tuple[int, int]]]]:
         """
         Loads occupied (day, period) slots for faculty and shared laboratories from
-        active PUBLISHED timetables in the same academic_term belonging to OTHER branches.
+        active PUBLISHED timetables in the same academic_term belonging to OTHER branches/sections.
         Ignores draft, failed, superseded, and other-term timetables.
         """
         ext_faculty_blocks: Dict[str, Set[Tuple[int, int]]] = {}
@@ -67,21 +68,36 @@ class DatabaseAdapter:
 
         published_tts = tt_query.all()
         for tt in published_tts:
-            # Skip timetable for the exact branch being regenerated
-            if exclude_academic_year_id is not None and tt.academic_year_id == exclude_academic_year_id:
+            # Skip timetable for the exact branch or section being regenerated
+            if exclude_section_ids is not None and tt.section_id is not None and tt.section_id in exclude_section_ids:
+                continue
+            if exclude_section_ids is None and exclude_academic_year_id is not None and tt.academic_year_id == exclude_academic_year_id:
                 continue
 
             entries = db.query(TimetableEntryModel).filter(TimetableEntryModel.timetable_id == tt.id).all()
             for e in entries:
-                # If a legacy whole-term timetable exists, skip entries belonging to the branch being replaced
-                if exclude_academic_year_id is not None and e.assignment and e.assignment.section:
+                sec_id = e.assignment.section_id if e.assignment else None
+                if exclude_section_ids is not None:
+                    if sec_id in exclude_section_ids:
+                        continue
+                elif exclude_academic_year_id is not None and e.assignment and e.assignment.section:
                     if e.assignment.section.academic_year_id == exclude_academic_year_id:
                         continue
 
-                effective_fac_id = e.faculty_id or (e.assignment.faculty_id if e.assignment else None)
+                fac_ids: List[str] = []
+                if getattr(e, "faculty_ids_json", None):
+                    try:
+                        fac_ids = [fid for fid in json.loads(e.faculty_ids_json) if fid]
+                    except Exception:
+                        fac_ids = []
+                if not fac_ids:
+                    eff = e.faculty_id or (e.assignment.faculty_id if e.assignment else None)
+                    if eff:
+                        fac_ids = [eff]
+
                 for p in range(e.start_period, e.start_period + e.duration):
-                    if effective_fac_id:
-                        ext_faculty_blocks.setdefault(effective_fac_id, set()).add((e.day, p))
+                    for fid in fac_ids:
+                        ext_faculty_blocks.setdefault(fid, set()).add((e.day, p))
                     if e.laboratory_id:
                         ext_lab_blocks.setdefault(e.laboratory_id, set()).add((e.day, p))
 
@@ -95,6 +111,7 @@ class DatabaseAdapter:
         academic_year_id: Optional[str] = None,
         include_external_commitments: bool = False,
         exclude_timetable_id: Optional[str] = None,
+        section_ids: Optional[List[str]] = None,
     ) -> Dict:
         # 1. Departments
         dept_models = db.query(DepartmentModel).all()
@@ -120,9 +137,11 @@ class DatabaseAdapter:
                 ay_query = ay_query.filter(AcademicYearModel.id == academic_year_id)
             scoped_year_ids = {ay.id for ay in ay_query.all()}
 
-        # 3. Sections (filtered by academic-year scope if specified)
+        # 3. Sections (filtered by section_ids or academic-year scope if specified)
         sec_query = db.query(SectionModel)
-        if scoped_year_ids is not None:
+        if section_ids is not None:
+            sec_models = sec_query.filter(SectionModel.id.in_(section_ids)).all() if section_ids else []
+        elif scoped_year_ids is not None:
             if not scoped_year_ids:
                 sec_models = []
             else:
@@ -143,7 +162,7 @@ class DatabaseAdapter:
         scoped_section_ids = {s.id for s in sections}
 
         # 3b. Batches (filtered to scoped sections)
-        if scoped_year_ids is not None:
+        if section_ids is not None or scoped_year_ids is not None:
             if not scoped_section_ids:
                 batch_models = []
             else:
@@ -207,8 +226,8 @@ class DatabaseAdapter:
             if a.faculty_id in availability_dict:
                 availability_dict[a.faculty_id].unavailable_slots.add((a.day, a.period))
 
-        # 9. Course Assignments (filtered to scoped sections when term/year is specified)
-        if scoped_year_ids is not None:
+        # 9. Course Assignments (filtered to scoped sections when term/year/section is specified)
+        if section_ids is not None or scoped_year_ids is not None:
             if not scoped_section_ids:
                 asg_models = []
             else:
@@ -226,18 +245,24 @@ class DatabaseAdapter:
                 faculty_id=a.faculty_id,
                 weekly_periods=a.weekly_periods,
                 block_size=a.block_size,
+                co_faculty_ids=tuple(json.loads(a.co_faculty_ids_json or "[]")),
+                requires_faculty=bool(a.requires_faculty),
             )
             for a in asg_models
         ]
 
-        # 9b. External cross-branch commitments (when generating or editing a single branch)
+        # 9b. External cross-branch / sequential cross-section commitments
         ext_lab_blocks: Dict[str, Set[Tuple[int, int]]] = {}
-        if include_external_commitments and academic_term and (academic_year_id is not None or exclude_timetable_id is not None):
+        ext_fac_blocks: Dict[str, Set[Tuple[int, int]]] = {}
+        if include_external_commitments and academic_term and (
+            section_ids is not None or academic_year_id is not None or exclude_timetable_id is not None
+        ):
             ext_fac_blocks, ext_lab_blocks = DatabaseAdapter.load_external_commitments(
                 db=db,
                 academic_term=academic_term,
                 exclude_academic_year_id=academic_year_id,
                 exclude_timetable_id=exclude_timetable_id,
+                exclude_section_ids=set(section_ids) if section_ids is not None else None,
             )
             for fac_id, blocked_slots in ext_fac_blocks.items():
                 if fac_id in availability_dict:
@@ -282,22 +307,28 @@ class DatabaseAdapter:
         academic_term: str,
         schedule: List[ScheduledSlot],
         academic_year_id: Optional[str] = None,
+        section_id: Optional[str] = None,
         publish: bool = True,
+        commit: bool = True,
     ) -> TimetableModel:
         """
         Persists the generated schedule matrix into Timetable and TimetableEntry rows.
-        When publish=True, atomically supersedes prior published timetables for the same
-        (academic_term, academic_year_id) scope without disturbing other branches.
+        When publish=True, atomically supersedes prior published timetables for the exact
+        (academic_term, academic_year_id, section_id) scope without disturbing other branches/sections.
         """
         if publish:
             prior_query = db.query(TimetableModel).filter(
                 TimetableModel.is_published == True,
                 TimetableModel.academic_term == academic_term,
             )
-            if academic_year_id is not None:
-                prior_query = prior_query.filter(TimetableModel.academic_year_id == academic_year_id)
+            if section_id is not None:
+                prior_query = prior_query.filter(TimetableModel.section_id == section_id)
             else:
-                prior_query = prior_query.filter(TimetableModel.academic_year_id.is_(None))
+                prior_query = prior_query.filter(TimetableModel.section_id.is_(None))
+                if academic_year_id is not None:
+                    prior_query = prior_query.filter(TimetableModel.academic_year_id == academic_year_id)
+                else:
+                    prior_query = prior_query.filter(TimetableModel.academic_year_id.is_(None))
             for old_tt in prior_query.all():
                 old_tt.is_published = False
 
@@ -307,17 +338,30 @@ class DatabaseAdapter:
             run_id=run_id,
             academic_term=academic_term,
             academic_year_id=academic_year_id,
+            section_id=section_id,
             is_published=publish,
         )
         db.add(tt)
 
         entries = []
         for idx, slot in enumerate(schedule):
+            snapshot = json.dumps({
+                "session_id": slot.session_id,
+                "assignment_id": slot.assignment_id,
+                "subject_id": slot.subject_id,
+                "section_id": slot.section_id,
+                "batch_id": slot.batch_id,
+                "duration": slot.duration,
+                "faculty_ids": list(slot.faculty_ids),
+            })
             entry = TimetableEntryModel(
                 id=f"{timetable_id}_E{idx+1}",
                 timetable_id=timetable_id,
                 assignment_id=slot.assignment_id,
                 faculty_id=slot.faculty_id,
+                session_id=slot.session_id,
+                faculty_ids_json=json.dumps(list(slot.faculty_ids)),
+                snapshot_json=snapshot,
                 session_index=idx + 1,
                 day=slot.day,
                 start_period=slot.start_period,
@@ -328,7 +372,8 @@ class DatabaseAdapter:
             entries.append(entry)
 
         db.add_all(entries)
-        db.commit()
-        db.refresh(tt)
+        if commit:
+            db.commit()
+            db.refresh(tt)
         return tt
 

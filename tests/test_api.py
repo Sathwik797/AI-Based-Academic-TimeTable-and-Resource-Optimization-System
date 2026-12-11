@@ -8,49 +8,15 @@ Tests:
 5. Successful conflict-free manual edit
 """
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from backend.database import Base, get_db
-from backend.main import app
 from backend.models import TimetableEntryModel
-from backend.seed import seed_database
 
 
 @pytest.fixture(scope="module")
-def test_app():
-    """Sets up a test SQLite database and test client."""
-    test_db_path = "./test_academic.db"
-    import os
-    if os.path.exists(test_db_path):
-        os.remove(test_db_path)
-
-    test_engine = create_engine(f"sqlite:///{test_db_path}", connect_args={"check_same_thread": False})
-    Base.metadata.create_all(bind=test_engine)
-    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
-
-    # Seed initial academic dataset
-    db = TestingSessionLocal()
-    seed_database(db=db)
-    db.close()
-
-    def override_get_db():
-        session = TestingSessionLocal()
-        try:
-            yield session
-        finally:
-            session.close()
-
-    app.dependency_overrides[get_db] = override_get_db
-    client = TestClient(app)
-    yield client, TestingSessionLocal
-    app.dependency_overrides.clear()
-
-    if os.path.exists(test_db_path):
-        try:
-            os.remove(test_db_path)
-        except Exception:
-            pass
+def test_app(database_factory, api_client_factory):
+    """Seed an owned temporary database and restore dependency overrides on exit."""
+    with database_factory() as (_, sessions):
+        with api_client_factory(sessions) as client:
+            yield client, sessions
 
 
 def test_api_root_and_health(test_app):

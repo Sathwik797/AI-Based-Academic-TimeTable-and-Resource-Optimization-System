@@ -3,7 +3,7 @@ import { MainLayout } from '../components/layout/MainLayout';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { academicApi } from '../api/academicApi';
 import { timetableApi } from '../api/timetableApi';
-import { AcademicYear, GenerationResponse, SoftWeights } from '../types';
+import { AcademicYear, GenerationResponse, Section, SoftWeights } from '../types';
 import {
   Cpu,
   Play,
@@ -25,6 +25,11 @@ export const GeneratorPage: React.FC = () => {
   const [academicTerms, setAcademicTerms] = useState<string[]>([]);
   const [selectedTerm, setSelectedTerm] = useState<string>('');
   const [selectedYearId, setSelectedYearId] = useState<string>('');
+  const [sections, setSections] = useState<Section[]>([]);
+  const [selectedSectionId, setSelectedSectionId] = useState<string>('');
+  const [allocateLabRooms, setAllocateLabRooms] = useState<boolean>(false);
+  const [publishOnGenerate, setPublishOnGenerate] = useState<boolean>(true);
+  const [confirmRegenerate, setConfirmRegenerate] = useState<boolean>(false);
 
   const [weights, setWeights] = useState<SoftWeights>({
     w_faculty_gaps: 8,
@@ -40,8 +45,12 @@ export const GeneratorPage: React.FC = () => {
   useEffect(() => {
     async function loadTerms() {
       try {
-        const years: AcademicYear[] = await academicApi.getAcademicYears();
+        const [years, secs]: [AcademicYear[], Section[]] = await Promise.all([
+          academicApi.getAcademicYears(),
+          academicApi.getSections(),
+        ]);
         setAcademicYears(years);
+        setSections(secs);
         const terms = Array.from(new Set(years.map((y) => y.academic_term)));
         setAcademicTerms(terms);
         if (terms.length > 0) {
@@ -66,6 +75,10 @@ export const GeneratorPage: React.FC = () => {
         config_name: `Interactive Run (${selectedTerm || 'All Terms'}${selectedYearId ? ` - ${selectedYearId}` : ''})`,
         academic_term: selectedTerm || undefined,
         academic_year_id: selectedYearId || undefined,
+        section_id: selectedSectionId || undefined,
+        allocate_lab_rooms: allocateLabRooms,
+        publish: publishOnGenerate,
+        confirm_regenerate: confirmRegenerate,
         time_limit_seconds: timeLimit,
         random_seed: 42,
         allow_partial: allowPartial,
@@ -200,6 +213,59 @@ export const GeneratorPage: React.FC = () => {
               className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             <p className="text-[11px] text-slate-400">Maximum wall-clock search budget for CP-SAT.</p>
+          </div>
+
+          <div className="md:col-span-3 pt-2 border-t border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-slate-700 block">
+                Generation Scope (Joint vs. Sequential Section)
+              </label>
+              <select
+                value={selectedSectionId}
+                onChange={(e) => setSelectedSectionId(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="">All Sections in Scope (Joint Run)</option>
+                {sections
+                  .filter((s) => !selectedYearId || s.academic_year_id === selectedYearId)
+                  .map((s) => (
+                    <option key={s.id} value={s.id}>
+                      Section {s.name} (Sequential Mode)
+                    </option>
+                  ))}
+              </select>
+            </div>
+            <label className="flex items-center space-x-2 cursor-pointer text-xs">
+              <input
+                type="checkbox"
+                checked={allocateLabRooms}
+                onChange={(e) => setAllocateLabRooms(e.target.checked)}
+                className="w-4 h-4 accent-indigo-600 rounded"
+              />
+              <span className="font-semibold text-slate-700">
+                Allocate Physical Lab Rooms
+              </span>
+            </label>
+            <div className="flex items-center space-x-4 text-xs">
+              <label className="flex items-center space-x-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={publishOnGenerate}
+                  onChange={(e) => setPublishOnGenerate(e.target.checked)}
+                  className="w-4 h-4 accent-indigo-600 rounded"
+                />
+                <span className="font-semibold text-slate-700">Publish Immediately</span>
+              </label>
+              <label className="flex items-center space-x-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={confirmRegenerate}
+                  onChange={(e) => setConfirmRegenerate(e.target.checked)}
+                  className="w-4 h-4 accent-amber-600 rounded"
+                />
+                <span className="font-semibold text-slate-700">Confirm Replace Published</span>
+              </label>
+            </div>
           </div>
 
           <div className="md:col-span-3 pt-2 border-t border-slate-100 flex items-center justify-between">

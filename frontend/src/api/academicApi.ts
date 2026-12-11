@@ -1,15 +1,19 @@
 import { apiClient } from './client';
 import {
-  Department,
   AcademicYear,
   Classroom,
-  Section,
-  Laboratory,
-  Subject,
-  Faculty,
-  FacultyEligibility,
-  FacultyAvailability,
   CourseAssignment,
+  Curriculum,
+  CurriculumApplyResponse,
+  CurriculumSubject,
+  Department,
+  Faculty,
+  FacultyAvailability,
+  FacultyEligibility,
+  Laboratory,
+  Section,
+  SectionPeriodSummary,
+  Subject,
 } from '../types';
 
 export const academicApi = {
@@ -124,5 +128,59 @@ export const academicApi = {
   },
   deleteCourseAssignment: async (assignmentId: string): Promise<void> => {
     await apiClient.delete(`/academic/course-assignments/${encodeURIComponent(assignmentId)}`);
+  },
+  resetAssignmentToCurriculum: async (assignmentId: string, fields: string[] = ['weekly_periods', 'block_size']): Promise<CourseAssignment> => {
+    const res = await apiClient.post<CourseAssignment>(
+      `/academic/course-assignments/${encodeURIComponent(assignmentId)}/reset-to-curriculum`,
+      { fields }
+    );
+    return res.data;
+  },
+  getSectionPeriodSummary: async (sectionId: string): Promise<SectionPeriodSummary> => {
+    const res = await apiClient.get<SectionPeriodSummary>(`/academic/sections/${encodeURIComponent(sectionId)}/period-summary`);
+    return res.data;
+  },
+  getCurricula: async (params?: { department_id?: string; regulation?: string; year_number?: number; semester?: number }): Promise<Curriculum[]> => {
+    const res = await apiClient.get<Curriculum[]>('/academic/curricula', { params });
+    return res.data;
+  },
+  createCurriculum: async (payload: Omit<Curriculum, 'revision' | 'is_active' | 'subjects'>): Promise<Curriculum> => {
+    const res = await apiClient.post<Curriculum>('/academic/curricula', payload);
+    return res.data;
+  },
+  archiveCurriculum: async (curriculumId: string): Promise<{ action: string; id: string }> => {
+    const res = await apiClient.delete<{ action: string; id: string }>(`/academic/curricula/${encodeURIComponent(curriculumId)}`);
+    return res.data;
+  },
+  addCurriculumSubject: async (
+    curriculumId: string,
+    payload: Omit<CurriculumSubject, 'curriculum_id'>
+  ): Promise<CurriculumSubject> => {
+    const res = await apiClient.post<CurriculumSubject>(`/academic/curricula/${encodeURIComponent(curriculumId)}/subjects`, payload);
+    return res.data;
+  },
+  updateCurriculumSubject: async (
+    curriculumId: string,
+    itemId: string,
+    payload: Partial<CurriculumSubject>
+  ): Promise<CurriculumSubject> => {
+    const res = await apiClient.put<CurriculumSubject>(
+      `/academic/curricula/${encodeURIComponent(curriculumId)}/subjects/${encodeURIComponent(itemId)}`,
+      payload
+    );
+    return res.data;
+  },
+  removeCurriculumSubject: async (curriculumId: string, itemId: string): Promise<void> => {
+    await apiClient.delete(`/academic/curricula/${encodeURIComponent(curriculumId)}/subjects/${encodeURIComponent(itemId)}`);
+  },
+  applyCurriculum: async (
+    curriculumId: string,
+    payload: { section_ids: string[]; dry_run: boolean; expected_curriculum_revision?: number; assignment_state_hash?: string }
+  ): Promise<CurriculumApplyResponse> => {
+    const res = await apiClient.post<CurriculumApplyResponse>(
+      `/academic/curricula/${encodeURIComponent(curriculumId)}/apply`,
+      payload
+    );
+    return res.data;
   },
 };

@@ -16,6 +16,8 @@ import {
   FlaskConical,
   Building,
   Filter,
+  Download,
+  Printer,
 } from 'lucide-react';
 
 export const TimetableViewerPage: React.FC = () => {
@@ -104,7 +106,7 @@ export const TimetableViewerPage: React.FC = () => {
     <MainLayout title="Multi-View Academic Timetable Grid">
       <div className="space-y-6">
         {/* View Mode Toolbar */}
-        <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="no-print bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           {/* Mode Tabs */}
           <div className="flex items-center space-x-1.5 bg-slate-100 p-1 rounded-lg text-xs font-semibold">
             <button
@@ -215,9 +217,31 @@ export const TimetableViewerPage: React.FC = () => {
           </div>
         ) : timetableData ? (
           <div className="space-y-3">
-            <div className="flex items-center justify-between text-xs text-slate-500 px-1">
+            <div className="flex items-center justify-between text-xs text-slate-500 px-1 flex-wrap gap-2">
               <div>
                 Displaying timetable for <span className="font-bold text-slate-800">{timetableData.entity_name}</span> ({timetableData.academic_term})
+              </div>
+              <div className="no-print flex items-center space-x-2">
+                {(['csv', 'xlsx', 'pdf'] as const).map((fmt) => (
+                  <a
+                    key={fmt}
+                    href={timetableApi.getExportUrl(viewMode, selectedEntityId, fmt, timetableData.academic_term)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center space-x-1 px-2.5 py-1 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-semibold uppercase"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>{fmt}</span>
+                  </a>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center space-x-1 px-2.5 py-1 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-semibold"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Print</span>
+                </button>
               </div>
               <div className="flex items-center space-x-4">
                 <span className="flex items-center space-x-1.5">

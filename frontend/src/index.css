@@ -8,3 +8,15 @@ body {
   background-color: #f8fafc;
   color: #0f172a;
 }
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+}

@@ -3,8 +3,9 @@ Database seed script populating all 15 tables with data equivalent
 to the synthetic college dataset used in Phase 1 & 2.
 """
 import json
+from sqlalchemy import inspect, select
 from sqlalchemy.orm import Session
-from backend.database import Base, SessionLocal, engine
+from backend.database import Base, SessionLocal
 from backend.models import (
     AcademicYearModel,
     ClassroomModel,
@@ -22,12 +23,26 @@ from optimizer.dataset import get_synthetic_dataset
 
 
 def seed_database(db: Session = None):
-    close_at_end = False
+    """Populate an empty, migrated database; never reset or alter existing records."""
     if db is None:
-        Base.metadata.drop_all(bind=engine)
-        Base.metadata.create_all(bind=engine)
-        db = SessionLocal()
-        close_at_end = True
+        with SessionLocal() as session:
+            return seed_database(db=session)
+
+    try:
+        _seed_empty_database(db)
+    except Exception:
+        db.rollback()
+        raise
+
+
+def _seed_empty_database(db: Session):
+    existing_tables = set(inspect(db.get_bind()).get_table_names())
+    missing = set(Base.metadata.tables) - existing_tables
+    if missing:
+        raise RuntimeError("Database schema is missing tables. Run reviewed Alembic migrations before seeding.")
+    for table in Base.metadata.sorted_tables:
+        if db.execute(select(table).limit(1)).first() is not None:
+            raise RuntimeError("Refusing to seed a non-empty database; existing data has been preserved.")
 
     data = get_synthetic_dataset()
 
@@ -186,11 +201,8 @@ def seed_database(db: Session = None):
     db.add(default_config)
     db.commit()
 
-    print("Seed complete: all 15 tables populated with synthetic college dataset.")
-    if close_at_end:
-        db.close()
+    print("Seed complete: synthetic college dataset added to an empty database.")
 
 
 if __name__ == "__main__":
     seed_database()
-

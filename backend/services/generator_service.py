@@ -4,15 +4,20 @@ Service orchestrating CP-SAT timetable generation, validation, and database pers
 import json
 import uuid
 from datetime import datetime
+from typing import Dict
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from backend.adapter import DatabaseAdapter
 from backend.models import (
     AcademicYearModel,
     ConstraintConfigurationModel,
     OptimizationRunModel,
+    SectionModel,
+    TimetableEntryModel,
     TimetableModel,
 )
 from backend.schemas import GenerationResponse, OptimizationTriggerRequest
+from backend.transaction import serialized_write_transaction
 from optimizer.engine import SolverStatus, TimetableOptimizer
 
 
@@ -21,6 +26,10 @@ class GeneratorService:
     def _resolve_academic_term(db: Session, req: OptimizationTriggerRequest) -> str:
         if req.academic_term:
             return req.academic_term
+        if req.section_id:
+            sec = db.query(SectionModel).filter(SectionModel.id == req.section_id).first()
+            if sec and sec.academic_year:
+                return sec.academic_year.academic_term
         if req.academic_year_id:
             ay = db.query(AcademicYearModel).filter(AcademicYearModel.id == req.academic_year_id).first()
             if ay:
@@ -32,6 +41,27 @@ class GeneratorService:
     def generate_timetable(db: Session, req: OptimizationTriggerRequest) -> GenerationResponse:
         run_id = f"RUN_{uuid.uuid4().hex[:8].upper()}"
         resolved_term = GeneratorService._resolve_academic_term(db, req)
+        generation_mode = "sequential_section" if req.section_id else "joint"
+
+        if req.section_id:
+            sec = db.query(SectionModel).filter(SectionModel.id == req.section_id).first()
+            if not sec:
+                raise HTTPException(status_code=404, detail=f"Section '{req.section_id}' not found.")
+            if req.publish and not req.confirm_regenerate:
+                existing_pub = (
+                    db.query(TimetableModel)
+                    .filter(
+                        TimetableModel.is_published == True,
+                        TimetableModel.academic_term == resolved_term,
+                        TimetableModel.section_id == req.section_id,
+                    )
+                    .first()
+                )
+                if existing_pub:
+                    raise HTTPException(
+                        status_code=status.HTTP_409_CONFLICT,
+                        detail=f"Section '{req.section_id}' already has published timetable '{existing_pub.id}'. Pass confirm_regenerate=True to replace it.",
+                    )
 
         # 1. Store or fetch constraint configuration
         config_id = f"CONFIG_{uuid.uuid4().hex[:8].upper()}"
@@ -44,14 +74,14 @@ class GeneratorService:
         db.add(config_model)
         db.commit()
 
-        # 2. Load optimizer inputs from Database scoped to selected term/year
-        # Includes published commitments from OTHER branches in the same term
+        # 2. Load optimizer inputs from Database scoped to selected term/year/section
         inputs = DatabaseAdapter.load_optimizer_inputs(
             db,
             config_id=config_id,
-            academic_term=resolved_term if req.academic_year_id is not None else req.academic_term,
+            academic_term=resolved_term if (req.academic_year_id is not None or req.section_id is not None) else req.academic_term,
             academic_year_id=req.academic_year_id,
             include_external_commitments=True,
+            section_ids=[req.section_id] if req.section_id else None,
         )
 
         if not inputs["assignments"]:
@@ -92,6 +122,7 @@ class GeneratorService:
             assignments=inputs["assignments"],
             weights=inputs["weights"],
             external_lab_blocks=inputs["external_lab_blocks"],
+            allocate_lab_rooms=req.allocate_lab_rooms,
         )
 
         # 4. Execute CP-SAT Solve
@@ -168,23 +199,50 @@ class GeneratorService:
             solve_time_seconds=opt_result.solve_time_seconds,
             objective_value=opt_result.objective_value,
             validation_report_json=json.dumps(run_payload),
+            allocate_lab_rooms=req.allocate_lab_rooms,
+            generation_mode=generation_mode,
             created_at=datetime.utcnow(),
         )
         db.add(run_record)
         db.commit()
 
-        # 6. Only publish and save timetable if solver succeeded and independent validation passed
+        # 6. Only publish/save timetable if solver succeeded and independent validation passed
         timetable_id = None
         if opt_result.status in (SolverStatus.OPTIMAL, SolverStatus.FEASIBLE) and opt_result.validation_report and opt_result.validation_report.is_valid:
-            tt = DatabaseAdapter.save_timetable(
-                db=db,
-                run_id=run_id,
-                academic_term=resolved_term,
-                schedule=opt_result.schedule,
-                academic_year_id=req.academic_year_id,
-                publish=True,
-            )
-            timetable_id = tt.id
+            with serialized_write_transaction(db):
+                # Re-verify against latest external commitments inside serialized lock
+                if req.publish:
+                    ext_fac, ext_lab = DatabaseAdapter.load_external_commitments(
+                        db,
+                        academic_term=resolved_term,
+                        exclude_academic_year_id=req.academic_year_id,
+                        exclude_section_ids={req.section_id} if req.section_id else None,
+                    )
+                    for slot in opt_result.schedule:
+                        for p in slot.periods:
+                            for fid in (slot.faculty_ids or ((slot.faculty_id,) if slot.faculty_id else ())):
+                                if (slot.day, p) in ext_fac.get(fid, set()):
+                                    raise HTTPException(
+                                        status_code=status.HTTP_409_CONFLICT,
+                                        detail=f"Concurrent publish conflict: faculty '{fid}' committed at day {slot.day} period {p}.",
+                                    )
+                            if req.allocate_lab_rooms and slot.lab_id and (slot.day, p) in ext_lab.get(slot.lab_id, set()):
+                                raise HTTPException(
+                                    status_code=status.HTTP_409_CONFLICT,
+                                    detail=f"Concurrent publish conflict: lab '{slot.lab_id}' committed at day {slot.day} period {p}.",
+                                )
+
+                tt = DatabaseAdapter.save_timetable(
+                    db=db,
+                    run_id=run_id,
+                    academic_term=resolved_term,
+                    schedule=opt_result.schedule,
+                    academic_year_id=req.academic_year_id,
+                    section_id=req.section_id,
+                    publish=req.publish,
+                    commit=False,
+                )
+                timetable_id = tt.id
 
         return GenerationResponse(
             run_id=run_id,
@@ -200,4 +258,60 @@ class GeneratorService:
             diagnosis_report=diag_dict,
             error_message=opt_result.error_message,
         )
+
+    @staticmethod
+    def publish_timetable(db: Session, timetable_id: str, confirm_regenerate: bool = False) -> Dict:
+        with serialized_write_transaction(db):
+            tt = db.query(TimetableModel).filter(TimetableModel.id == timetable_id).first()
+            if not tt:
+                raise HTTPException(status_code=404, detail=f"Timetable '{timetable_id}' not found.")
+
+            prior_q = db.query(TimetableModel).filter(
+                TimetableModel.is_published == True,
+                TimetableModel.academic_term == tt.academic_term,
+                TimetableModel.id != tt.id,
+            )
+            if tt.section_id is not None:
+                prior_q = prior_q.filter(TimetableModel.section_id == tt.section_id)
+            else:
+                prior_q = prior_q.filter(TimetableModel.section_id.is_(None))
+                if tt.academic_year_id is not None:
+                    prior_q = prior_q.filter(TimetableModel.academic_year_id == tt.academic_year_id)
+
+            existing_pub = prior_q.first()
+            if existing_pub and not confirm_regenerate:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=f"Active published timetable '{existing_pub.id}' already exists for this scope. Pass confirm_regenerate=True to replace it.",
+                )
+
+            ext_fac, ext_lab = DatabaseAdapter.load_external_commitments(
+                db,
+                academic_term=tt.academic_term,
+                exclude_academic_year_id=tt.academic_year_id if tt.section_id is None else None,
+                exclude_timetable_id=tt.id,
+                exclude_section_ids={tt.section_id} if tt.section_id else None,
+            )
+            entries = db.query(TimetableEntryModel).filter(TimetableEntryModel.timetable_id == tt.id).all()
+            for e in entries:
+                fac_ids = json.loads(e.faculty_ids_json or "[]") if getattr(e, "faculty_ids_json", None) else []
+                if not fac_ids and e.faculty_id:
+                    fac_ids = [e.faculty_id]
+                for p in range(e.start_period, e.start_period + e.duration):
+                    for fid in fac_ids:
+                        if (e.day, p) in ext_fac.get(fid, set()):
+                            raise HTTPException(
+                                status_code=status.HTTP_409_CONFLICT,
+                                detail=f"Cannot publish '{tt.id}': faculty '{fid}' conflicts with published commitment on day {e.day} period {p}.",
+                            )
+                    if e.laboratory_id and (e.day, p) in ext_lab.get(e.laboratory_id, set()):
+                        raise HTTPException(
+                            status_code=status.HTTP_409_CONFLICT,
+                            detail=f"Cannot publish '{tt.id}': lab '{e.laboratory_id}' conflicts on day {e.day} period {p}.",
+                        )
+
+            for old_tt in prior_q.all():
+                old_tt.is_published = False
+            tt.is_published = True
+            return {"timetable_id": tt.id, "is_published": True, "section_id": tt.section_id}
 

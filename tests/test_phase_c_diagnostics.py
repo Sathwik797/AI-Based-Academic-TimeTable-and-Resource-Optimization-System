@@ -4,15 +4,8 @@ Covers Explainable Infeasibility Diagnosis (Categories A-G),
 CP-SAT Assumption Cores, Safe Partial Timetable Generation,
 UNKNOWN vs INFEASIBLE distinction, MODEL_INVALID, and API integration.
 """
-import os
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 
-from backend.database import Base, get_db
-from backend.main import app
-from backend.seed import seed_database
 from optimizer.dataset import get_synthetic_dataset
 from optimizer.diagnostics import DiagnosticCategory
 from optimizer.engine import SolverStatus, TimetableOptimizer
@@ -300,66 +293,39 @@ def test_14_model_invalid_time_grid():
     assert any(it.category == DiagnosticCategory.TIME_CONFIGURATION for it in res.diagnosis_report.items)
 
 
-def test_15_api_infeasible_and_partial_endpoints():
-    """15. API integration test verifying diagnosis_report on INFEASIBLE and allow_partial=True."""
-    test_db = "./test_phase_c_api.db"
-    if os.path.exists(test_db):
-        os.remove(test_db)
+def test_15_api_infeasible_and_partial_endpoints(database_factory, api_client_factory):
+    """API diagnostics on an owned temporary database."""
+    with database_factory() as (_, sessions):
+        with api_client_factory(sessions) as client:
+            # Trigger infeasible grid (only 1 day, 4 periods -> 18 periods per section cannot fit!)
+            r_inf = client.post("/api/v1/timetable/generate", json={
+                "config_name": "Infeasible Grid Test",
+                "academic_term": "2026-2027 ODD",
+                "time_grid": {"days": [0], "periods_per_day": 4, "break_periods": []},
+                "allow_partial": False,
+                "random_seed": 42,
+            })
+            assert r_inf.status_code == 200
+            d_inf = r_inf.json()
+            assert d_inf["status"] == "INFEASIBLE"
+            assert d_inf["timetable_id"] is None
+            assert d_inf["diagnosis_report"] is not None
+            assert d_inf["diagnosis_report"]["is_proven_infeasible"] is True
+            assert len(d_inf["diagnosis_report"]["items"]) >= 1
 
-    engine = create_engine(f"sqlite:///{test_db}", connect_args={"check_same_thread": False})
-    Base.metadata.create_all(bind=engine)
-    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-    db = TestingSessionLocal()
-    seed_database(db=db)
-    db.close()
-
-    def override_get_db():
-        s = TestingSessionLocal()
-        try:
-            yield s
-        finally:
-            s.close()
-
-    app.dependency_overrides[get_db] = override_get_db
-    client = TestClient(app)
-
-    # Trigger infeasible grid (only 1 day, 4 periods -> 18 periods per section cannot fit!)
-    r_inf = client.post("/api/v1/timetable/generate", json={
-        "config_name": "Infeasible Grid Test",
-        "academic_term": "2026-2027 ODD",
-        "time_grid": {"days": [0], "periods_per_day": 4, "break_periods": []},
-        "allow_partial": False,
-        "random_seed": 42,
-    })
-    assert r_inf.status_code == 200
-    d_inf = r_inf.json()
-    assert d_inf["status"] == "INFEASIBLE"
-    assert d_inf["timetable_id"] is None
-    assert d_inf["diagnosis_report"] is not None
-    assert d_inf["diagnosis_report"]["is_proven_infeasible"] is True
-    assert len(d_inf["diagnosis_report"]["items"]) >= 1
-
-    # Trigger partial mode on the same tight 1-day grid -> schedules valid partial subset!
-    r_part = client.post("/api/v1/timetable/generate", json={
-        "config_name": "Partial Grid Test",
-        "academic_term": "2026-2027 ODD",
-        "time_grid": {"days": [0], "periods_per_day": 4, "break_periods": []},
-        "allow_partial": True,
-        "random_seed": 42,
-    })
-    assert r_part.status_code == 200
-    d_part = r_part.json()
-    assert d_part["status"] in ("OPTIMAL", "FEASIBLE")
-    assert d_part["is_partial"] is True
-    assert d_part["scheduled_sessions_count"] > 0
-    assert d_part["unscheduled_sessions_count"] > 0
-    assert d_part["validation_report"]["is_valid"] is True
-    assert len(d_part["diagnosis_report"]["unscheduled_sessions"]) == d_part["unscheduled_sessions_count"]
-
-    app.dependency_overrides.clear()
-    if os.path.exists(test_db):
-        try:
-            os.remove(test_db)
-        except Exception:
-            pass
+            # Trigger partial mode on the same tight 1-day grid -> schedules valid partial subset!
+            r_part = client.post("/api/v1/timetable/generate", json={
+                "config_name": "Partial Grid Test",
+                "academic_term": "2026-2027 ODD",
+                "time_grid": {"days": [0], "periods_per_day": 4, "break_periods": []},
+                "allow_partial": True,
+                "random_seed": 42,
+            })
+            assert r_part.status_code == 200
+            d_part = r_part.json()
+            assert d_part["status"] in ("OPTIMAL", "FEASIBLE")
+            assert d_part["is_partial"] is True
+            assert d_part["scheduled_sessions_count"] > 0
+            assert d_part["unscheduled_sessions_count"] > 0
+            assert d_part["validation_report"]["is_valid"] is True
+            assert len(d_part["diagnosis_report"]["unscheduled_sessions"]) == d_part["unscheduled_sessions_count"]

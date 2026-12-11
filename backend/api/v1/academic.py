@@ -1,8 +1,8 @@
 """
 REST API Router for Academic Entities CRUD.
 """
-from typing import List
-from fastapi import APIRouter, Depends, status
+from typing import List, Optional
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 from backend.database import get_db
 from backend.schemas import (
@@ -15,6 +15,14 @@ from backend.schemas import (
     CourseAssignmentCreate,
     CourseAssignmentRead,
     CourseAssignmentUpdate,
+    CurriculumApplyRequest,
+    CurriculumApplyResponse,
+    CurriculumCreate,
+    CurriculumRead,
+    CurriculumSubjectCreate,
+    CurriculumSubjectRead,
+    CurriculumSubjectUpdate,
+    CurriculumUpdate,
     DepartmentCreate,
     DepartmentRead,
     DepartmentUpdate,
@@ -28,7 +36,9 @@ from backend.schemas import (
     LaboratoryCreate,
     LaboratoryRead,
     LaboratoryUpdate,
+    ResetToCurriculumRequest,
     SectionCreate,
+    SectionPeriodSummaryResponse,
     SectionRead,
     SectionUpdate,
     SubjectCreate,
@@ -36,6 +46,7 @@ from backend.schemas import (
     SubjectUpdate,
 )
 from backend.services.academic_service import AcademicService
+from backend.services.curriculum_service import CurriculumService
 
 router = APIRouter(prefix="/academic", tags=["Academic Data Setup"])
 
@@ -238,3 +249,74 @@ def update_course_assignment(assignment_id: str, asg: CourseAssignmentUpdate, db
 @router.delete("/course-assignments/{assignment_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_course_assignment(assignment_id: str, db: Session = Depends(get_db)):
     AcademicService.delete_course_assignment(db, assignment_id)
+
+
+@router.post("/course-assignments/{assignment_id}/reset-to-curriculum", response_model=CourseAssignmentRead)
+def reset_course_assignment_to_curriculum(
+    assignment_id: str, req: ResetToCurriculumRequest = ResetToCurriculumRequest(), db: Session = Depends(get_db)
+):
+    return CurriculumService.reset_assignment_to_curriculum(db, assignment_id, req.fields)
+
+
+@router.get("/sections/{section_id}/period-summary", response_model=SectionPeriodSummaryResponse)
+def get_section_period_summary(
+    section_id: str, config_id: Optional[str] = Query(None), db: Session = Depends(get_db)
+):
+    return CurriculumService.get_section_period_summary(db, section_id, config_id=config_id)
+
+
+# --- Curriculum Management (CP-1 / CP-2) ---
+@router.get("/curricula", response_model=List[CurriculumRead])
+def list_curricula(
+    department_id: Optional[str] = Query(None),
+    regulation: Optional[str] = Query(None),
+    year_number: Optional[int] = Query(None),
+    semester: Optional[int] = Query(None),
+    include_archived: bool = Query(False),
+    db: Session = Depends(get_db),
+):
+    return CurriculumService.list_curricula(
+        db,
+        department_id=department_id,
+        regulation=regulation,
+        year_number=year_number,
+        semester=semester,
+        include_archived=include_archived,
+    )
+
+
+@router.post("/curricula", response_model=CurriculumRead, status_code=status.HTTP_201_CREATED)
+def create_curriculum(cur: CurriculumCreate, db: Session = Depends(get_db)):
+    return CurriculumService.create_curriculum(db, cur.model_dump())
+
+
+@router.put("/curricula/{curriculum_id}", response_model=CurriculumRead)
+def update_curriculum(curriculum_id: str, cur: CurriculumUpdate, db: Session = Depends(get_db)):
+    return CurriculumService.update_curriculum(db, curriculum_id, cur.model_dump(exclude_unset=True))
+
+
+@router.delete("/curricula/{curriculum_id}")
+def archive_or_delete_curriculum(curriculum_id: str, db: Session = Depends(get_db)):
+    return CurriculumService.archive_or_delete_curriculum(db, curriculum_id)
+
+
+@router.post("/curricula/{curriculum_id}/subjects", response_model=CurriculumSubjectRead, status_code=status.HTTP_201_CREATED)
+def add_curriculum_subject(curriculum_id: str, item: CurriculumSubjectCreate, db: Session = Depends(get_db)):
+    return CurriculumService.add_curriculum_subject(db, curriculum_id, item.model_dump())
+
+
+@router.put("/curricula/{curriculum_id}/subjects/{item_id}", response_model=CurriculumSubjectRead)
+def update_curriculum_subject(
+    curriculum_id: str, item_id: str, item: CurriculumSubjectUpdate, db: Session = Depends(get_db)
+):
+    return CurriculumService.update_curriculum_subject(db, curriculum_id, item_id, item.model_dump(exclude_unset=True))
+
+
+@router.delete("/curricula/{curriculum_id}/subjects/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_curriculum_subject(curriculum_id: str, item_id: str, db: Session = Depends(get_db)):
+    CurriculumService.remove_curriculum_subject(db, curriculum_id, item_id)
+
+
+@router.post("/curricula/{curriculum_id}/apply", response_model=CurriculumApplyResponse)
+def apply_curriculum(curriculum_id: str, req: CurriculumApplyRequest, db: Session = Depends(get_db)):
+    return CurriculumService.apply_curriculum(db, curriculum_id, req)

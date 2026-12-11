@@ -44,6 +44,7 @@ class AcademicYearModel(Base):
     year_number = Column(Integer, nullable=False)       # e.g., 3
     semester = Column(Integer, nullable=False)          # e.g., 5
     academic_term = Column(String(32), nullable=False)  # e.g., "2026-2027 ODD"
+    regulation = Column(String(32), nullable=True)      # e.g., "R23"
 
     __table_args__ = (
         UniqueConstraint("department_id", "year_number", "semester", "academic_term", name="uq_academic_year_term"),
@@ -197,11 +198,58 @@ class CourseAssignmentModel(Base):
     faculty_id = Column(String(64), ForeignKey("faculty.id"), nullable=True)
     weekly_periods = Column(Integer, nullable=False)
     block_size = Column(Integer, default=1, nullable=False)
+    curriculum_subject_id = Column(String(64), ForeignKey("curriculum_subjects.id", ondelete="SET NULL"), nullable=True)
+    overridden_fields_json = Column(Text, default="[]", nullable=False)
+    applied_curriculum_revision = Column(Integer, nullable=True)
+    co_faculty_ids_json = Column(Text, default="[]", nullable=False)
+    requires_faculty = Column(Boolean, default=True, nullable=False)
 
     subject = relationship("SubjectModel", back_populates="assignments")
     section = relationship("SectionModel", back_populates="course_assignments")
     batch = relationship("BatchModel", back_populates="course_assignments")
     faculty = relationship("FacultyModel", back_populates="assignments")
+    curriculum_subject = relationship("CurriculumSubjectModel", back_populates="assignments")
+
+
+class CurriculumModel(Base):
+    __tablename__ = "curricula"
+
+    id = Column(String(64), primary_key=True)
+    department_id = Column(String(64), ForeignKey("departments.id"), nullable=False)
+    regulation = Column(String(32), nullable=False)
+    year_number = Column(Integer, nullable=False)
+    semester = Column(Integer, nullable=False)
+    name = Column(String(128), nullable=False)
+    revision = Column(Integer, default=1, nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False)
+    archived_at = Column(DateTime, nullable=True)
+
+    __table_args__ = (
+        UniqueConstraint("department_id", "regulation", "year_number", "semester", name="uq_curriculum_dept_reg_yr_sem"),
+    )
+
+    department = relationship("DepartmentModel")
+    subjects = relationship("CurriculumSubjectModel", back_populates="curriculum", cascade="all, delete-orphan")
+
+
+class CurriculumSubjectModel(Base):
+    __tablename__ = "curriculum_subjects"
+
+    id = Column(String(64), primary_key=True)
+    curriculum_id = Column(String(64), ForeignKey("curricula.id", ondelete="CASCADE"), nullable=False)
+    subject_id = Column(String(64), ForeignKey("subjects.id"), nullable=False)
+    default_weekly_periods = Column(Integer, nullable=False)
+    default_block_size = Column(Integer, default=1, nullable=False)
+    applies_to_all_batches = Column(Boolean, default=False, nullable=False)
+    default_requires_faculty = Column(Boolean, default=True, nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("curriculum_id", "subject_id", name="uq_curriculum_subject"),
+    )
+
+    curriculum = relationship("CurriculumModel", back_populates="subjects")
+    subject = relationship("SubjectModel")
+    assignments = relationship("CourseAssignmentModel", back_populates="curriculum_subject")
 
 
 class ConstraintConfigurationModel(Base):
@@ -225,6 +273,8 @@ class OptimizationRunModel(Base):
     solve_time_seconds = Column(Float, nullable=False)
     objective_value = Column(Float, nullable=True)
     validation_report_json = Column(Text, nullable=True)
+    allocate_lab_rooms = Column(Boolean, default=True, nullable=False)
+    generation_mode = Column(String(32), default="joint", nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     config = relationship("ConstraintConfigurationModel", back_populates="runs")
@@ -238,11 +288,13 @@ class TimetableModel(Base):
     run_id = Column(String(64), ForeignKey("optimization_runs.id"), nullable=False)
     academic_term = Column(String(64), nullable=False)
     academic_year_id = Column(String(64), ForeignKey("academic_years.id"), nullable=True)
+    section_id = Column(String(64), ForeignKey("sections.id"), nullable=True)
     is_published = Column(Boolean, default=False, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     optimization_run = relationship("OptimizationRunModel", back_populates="timetables")
     academic_year = relationship("AcademicYearModel")
+    section = relationship("SectionModel")
     entries = relationship("TimetableEntryModel", back_populates="timetable", cascade="all, delete-orphan")
 
 
@@ -253,6 +305,9 @@ class TimetableEntryModel(Base):
     timetable_id = Column(String(64), ForeignKey("timetables.id"), nullable=False, index=True)
     assignment_id = Column(String(64), ForeignKey("course_assignments.id"), nullable=False)
     faculty_id = Column(String(64), ForeignKey("faculty.id"), nullable=True)
+    session_id = Column(String(128), nullable=True)
+    faculty_ids_json = Column(Text, default="[]", nullable=False)
+    snapshot_json = Column(Text, nullable=True)
     session_index = Column(Integer, nullable=False)   # e.g., S1, S2
     day = Column(Integer, nullable=False)             # 0..4
     start_period = Column(Integer, nullable=False)    # 0..6
@@ -265,4 +320,19 @@ class TimetableEntryModel(Base):
     faculty = relationship("FacultyModel")
     classroom = relationship("ClassroomModel")
     laboratory = relationship("LaboratoryModel")
+
+
+class UserModel(Base):
+    __tablename__ = "users"
+
+    id = Column(String(64), primary_key=True)
+    email = Column(String(128), unique=True, nullable=False, index=True)
+    full_name = Column(String(128), nullable=False)
+    hashed_password = Column(String(256), nullable=False)
+    role = Column(String(16), default="FACULTY", nullable=False)  # ADMIN | FACULTY
+    faculty_id = Column(String(64), ForeignKey("faculty.id"), nullable=True)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    faculty = relationship("FacultyModel")
 

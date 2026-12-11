@@ -1,11 +1,11 @@
 """
-Timetable generation and view retrieval router.
+Timetable generation, publishing, export, and view retrieval router.
 """
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
+from backend.auth import require_admin
 from backend.database import get_db
-from backend.models import OptimizationRunModel
 from backend.schemas import (
     BenchmarkComparisonResponse,
     DashboardAnalyticsResponse,
@@ -14,19 +14,20 @@ from backend.schemas import (
     OptimizationTriggerRequest,
     TimetableViewResponse,
 )
+from backend.services.export_service import ExportService
 from backend.services.generator_service import GeneratorService
 from backend.services.timetable_service import TimetableService
 
 router = APIRouter(prefix="/timetable", tags=["Timetable & Optimization"])
 
 
-@router.post("/generate", response_model=GenerationResponse)
+@router.post("/generate", response_model=GenerationResponse, dependencies=[Depends(require_admin)])
 def trigger_generation(
     req: OptimizationTriggerRequest = OptimizationTriggerRequest(),
     db: Session = Depends(get_db),
 ):
     """
-    Triggers Google OR-Tools CP-SAT timetable generation.
+    Triggers Google OR-Tools CP-SAT timetable generation (joint or sequential section-wise).
     Validates inputs, solves, verifies with independent validator, and persists timetable.
     """
     res = GeneratorService.generate_timetable(db, req)
@@ -36,6 +37,16 @@ def trigger_generation(
             detail=f"Timetable generation model is invalid: {res.error_message}",
         )
     return res
+
+
+@router.post("/{timetable_id}/publish", dependencies=[Depends(require_admin)])
+def publish_timetable(
+    timetable_id: str,
+    confirm_regenerate: bool = Query(False),
+    db: Session = Depends(get_db),
+):
+    """Transaction-safe publication of a draft timetable (P3)."""
+    return GeneratorService.publish_timetable(db, timetable_id, confirm_regenerate=confirm_regenerate)
 
 
 @router.get("/runs", response_model=List[OptimizationRunRead])
@@ -117,3 +128,47 @@ def get_department_timetable(
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 
+
+@router.get("/{view_type}/{entity_id}/export")
+def export_timetable(
+    view_type: str,
+    entity_id: str,
+    format: str = Query("csv", pattern="^(csv|xlsx|pdf)$"),
+    academic_term: Optional[str] = Query(None),
+    db: Session = Depends(get_db),
+):
+    """Exports a section/faculty/laboratory/department timetable as CSV, XLSX, or PDF (P5)."""
+    try:
+        if view_type == "section":
+            view = TimetableService.get_section_timetable(db, entity_id, academic_term=academic_term)
+        elif view_type == "faculty":
+            view = TimetableService.get_faculty_timetable(db, entity_id, academic_term=academic_term)
+        elif view_type == "laboratory":
+            view = TimetableService.get_laboratory_timetable(db, entity_id, academic_term=academic_term)
+        elif view_type == "department":
+            view = TimetableService.get_department_timetable(db, entity_id, academic_term=academic_term)
+        else:
+            raise HTTPException(status_code=400, detail=f"Unsupported view_type '{view_type}'.")
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+    if format == "csv":
+        data = ExportService.to_csv(view)
+        return Response(
+            content=data,
+            media_type="text/csv",
+            headers={"Content-Disposition": f'attachment; filename="{view_type}_{entity_id}.csv"'},
+        )
+    if format == "xlsx":
+        data = ExportService.to_xlsx(view)
+        return Response(
+            content=data,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f'attachment; filename="{view_type}_{entity_id}.xlsx"'},
+        )
+    data = ExportService.to_pdf(view)
+    return Response(
+        content=data,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{view_type}_{entity_id}.pdf"'},
+    )

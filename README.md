@@ -20,12 +20,12 @@ This project provides a full-stack, AI-based conflict-free timetable scheduler f
 ## 3. Database Configuration & Migrations
 
 ### Environment Variables
-Configure `DATABASE_URL` in your environment or `.env` file:
+Configure `DATABASE_URL` in the process environment (the application does not automatically load `.env` files):
 ```bash
 # PostgreSQL production/staging:
 DATABASE_URL=postgresql://postgres:your_password@localhost:5432/academic_timetable
 
-# Default fallback (SQLite local development):
+# SQLite local development (relative paths resolve from the project root):
 DATABASE_URL=sqlite:///./academic_timetable.db
 ```
 
@@ -39,6 +39,21 @@ alembic upgrade head
 python -m backend.seed
 ```
 This seeds 2 Departments (CSE, ECE), 4 Sections with fixed classrooms, 8 Faculty members (with cross-department assignments), 2 Shared Laboratories, and 64 course sessions.
+
+Seeding requires an empty database with an existing migrated schema. It refuses a non-empty database and never drops tables or resets data. Do not seed the supplied populated database.
+
+### Database safety and migrations
+
+The application and Alembic both use `backend.config.resolve_database_url`. With no environment override, the database is `academic_timetable.db` in the project root, regardless of the working directory. Every application SQLite connection enables foreign-key enforcement.
+
+Back up the database with SQLite's backup API and verify restoration before migrating existing data. Keep writers stopped during schema changes. The existing Phase B migration rebuilds referenced SQLite tables; on a verified backup copy, its migration-only opt-in is:
+
+```powershell
+$env:DATABASE_URL = "sqlite:///C:/absolute/path/to/disposable-copy.sqlite3"
+python -m alembic -x sqlite_batch_rebuild=1 upgrade head
+```
+
+This opt-in temporarily disables foreign keys only on the dedicated migration connection. Integrity is checked before and after migration; failed migration changes roll back and enforcement is restored. It does not change application connections. No live migration is part of the P0.2 implementation. Restore the matched database backup and code checkpoint together if rollout verification fails; never use the seed script for recovery.
 
 ---
 
@@ -93,6 +108,7 @@ npm run dev
 ```bash
 python -m pytest -v
 ```
+The shared test fixtures redirect application connections before imports and use owned temporary databases. They do not delete the existing `test_*.db` files or use the live database. Optional PostgreSQL migration/constraint testing requires `P0_TEST_POSTGRES_URL` pointing to an **empty disposable database**; without it, that test is skipped explicitly. That opt-in test leaves its created schema for inspection and never resets an existing database.
 All 20 tests verify:
 - H1–H13 hard constraints
 - CP-SAT optimal solving
@@ -106,4 +122,3 @@ All 20 tests verify:
 python benchmark.py
 ```
 Outputs precision timing and raw vs. weighted soft-constraint penalty breakdowns.
-

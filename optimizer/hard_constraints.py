@@ -96,14 +96,19 @@ class HardConstraintBuilder:
                             # H4: If faculty is unavailable at (d, p), they cannot be assigned to s at (d, p)
                             self.model.AddBoolOr([self.x[s.id, d, p].Not(), w_var.Not()])
                         else:
-                            u_var = self.model.NewBoolVar(f"u_{s.id}_d{d}_p{p}_{fac_id}")
-                            self.u[s.id, d, p, fac_id] = u_var
-                            # Reify: u == (x AND w)
-                            self.model.Add(u_var == 1).OnlyEnforceIf([self.x[s.id, d, p], w_var])
-                            self.model.Add(self.x[s.id, d, p] == 1).OnlyEnforceIf(u_var)
-                            self.model.Add(w_var == 1).OnlyEnforceIf(u_var)
-                            self.model.Add(u_var == 0).OnlyEnforceIf(self.x[s.id, d, p].Not())
-                            self.model.Add(u_var == 0).OnlyEnforceIf(w_var.Not())
+                            # Exact alias when faculty participation is uniquely determined by scheduling x[s, d, p]
+                            # (single eligible faculty or mandatory co-teaching team: w[s, f] == scheduled[s]).
+                            if len(eligible_facs) == 1 or bool(s.co_faculty_ids):
+                                self.u[s.id, d, p, fac_id] = self.x[s.id, d, p]
+                            else:
+                                u_var = self.model.NewBoolVar(f"u_{s.id}_d{d}_p{p}_{fac_id}")
+                                self.u[s.id, d, p, fac_id] = u_var
+                                # Reify: u == (x AND w)
+                                self.model.Add(u_var == 1).OnlyEnforceIf([self.x[s.id, d, p], w_var])
+                                self.model.Add(self.x[s.id, d, p] == 1).OnlyEnforceIf(u_var)
+                                self.model.Add(w_var == 1).OnlyEnforceIf(u_var)
+                                self.model.Add(u_var == 0).OnlyEnforceIf(self.x[s.id, d, p].Not())
+                                self.model.Add(u_var == 0).OnlyEnforceIf(w_var.Not())
 
             # 3. Lab assignment variables for practical sessions
             if self.allocate_lab_rooms and s.subject_type == SubjectType.PRACTICAL:
@@ -217,22 +222,32 @@ class HardConstraintBuilder:
                             if combined:
                                 self.model.Add(sum(combined) <= 1)
 
+    def _sessions_by_faculty(self) -> Dict[str, List[SchedulableSession]]:
+        mapping: Dict[str, List[SchedulableSession]] = {fid: [] for fid in self.all_faculty_ids}
+        for s in self.sessions:
+            for fac_id in self.all_faculty_ids:
+                if (s.id, fac_id) in self.w:
+                    mapping[fac_id].append(s)
+        return mapping
+
     def add_h2_faculty_non_overlap_global(self):
         """
         H2: A faculty member cannot teach two sessions simultaneously across all sections/departments.
         Uses coupled time-faculty occupancy variables u[s, d, start_p, f].
         """
+        sessions_by_fac = self._sessions_by_faculty()
         for fac_id in self.all_faculty_ids:
+            fac_sessions = sessions_by_fac.get(fac_id, [])
+            if not fac_sessions:
+                continue
             for d in self.time_config.days:
                 for p in range(self.time_config.periods_per_day):
                     covering_vars = []
-                    for s in self.sessions:
-                        if (s.id, fac_id) not in self.w:
-                            continue
+                    for s in fac_sessions:
                         for start_p in range(max(0, p - s.duration + 1), p + 1):
                             if (s.id, d, start_p, fac_id) in self.u:
                                 covering_vars.append(self.u[s.id, d, start_p, fac_id])
-                    if covering_vars:
+                    if len(covering_vars) > 1:
                         self.model.Add(sum(covering_vars) <= 1)
 
     def add_hard_faculty_workload_constraints(self):
@@ -247,7 +262,11 @@ class HardConstraintBuilder:
             if p not in self.time_config.break_periods
         ]
 
+        sessions_by_fac = self._sessions_by_faculty()
         for fac_id in self.all_faculty_ids:
+            fac_sessions = sessions_by_fac.get(fac_id, [])
+            if not fac_sessions:
+                continue
             fac_obj = self.faculty_map.get(fac_id)
             max_daily = fac_obj.max_daily_periods if fac_obj else None
             max_weekly = fac_obj.max_weekly_periods if fac_obj else None
@@ -258,20 +277,14 @@ class HardConstraintBuilder:
 
             # Weekly workload cap
             if max_weekly is not None:
-                weekly_terms = [
-                    s.duration * self.w[s.id, fac_id]
-                    for s in self.sessions
-                    if (s.id, fac_id) in self.w
-                ]
+                weekly_terms = [s.duration * self.w[s.id, fac_id] for s in fac_sessions]
                 if weekly_terms:
                     self.model.Add(sum(weekly_terms) <= max_weekly)
 
             # Daily workload cap + minimum genuine free teaching period
             for d in self.time_config.days:
                 day_load_terms = []
-                for s in self.sessions:
-                    if (s.id, fac_id) not in self.w:
-                        continue
+                for s in fac_sessions:
                     for p in range(self.time_config.periods_per_day):
                         if (s.id, d, p, fac_id) in self.u:
                             day_load_terms.append(s.duration * self.u[s.id, d, p, fac_id])

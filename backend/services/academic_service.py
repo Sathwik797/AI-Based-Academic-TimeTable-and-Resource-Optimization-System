@@ -1,6 +1,7 @@
 """
 Service handling Academic Entity CRUD operations with validation and dependency protection.
 """
+import json
 from collections import defaultdict
 from typing import Any, Dict, List, Optional, Type, TypeVar
 from fastapi import HTTPException, status
@@ -537,8 +538,14 @@ class AcademicService:
 
     @staticmethod
     def create_course_assignment(db: Session, asg: dict) -> CourseAssignmentModel:
-        AcademicService._validate_assignment(db, asg)
-        model = CourseAssignmentModel(**asg)
+        data = dict(asg)
+        co_facs = data.pop("co_faculty_ids", None)
+        if co_facs is not None:
+            for fid in co_facs:
+                AcademicService._get_or_404(db, FacultyModel, fid, "Co-teaching faculty")
+            data["co_faculty_ids_json"] = json.dumps(list(co_facs))
+        AcademicService._validate_assignment(db, data)
+        model = CourseAssignmentModel(**data)
         db.add(model)
         db.commit()
         db.refresh(model)
@@ -547,16 +554,45 @@ class AcademicService:
     @staticmethod
     def update_course_assignment(db: Session, asg_id: str, updates: dict) -> CourseAssignmentModel:
         model = AcademicService._get_or_404(db, CourseAssignmentModel, asg_id, "Course assignment")
+        # Published timetable protection (P0.3 / P0.4)
+        pub_entry = (
+            db.query(TimetableEntryModel)
+            .join(TimetableModel, TimetableEntryModel.timetable_id == TimetableModel.id)
+            .filter(TimetableModel.is_published == True, TimetableEntryModel.assignment_id == asg_id)
+            .first()
+        )
+        if pub_entry:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Cannot modify course assignment '{asg_id}': referenced by active published timetable '{pub_entry.timetable_id}'.",
+            )
+
+        data = dict(updates)
+        if "co_faculty_ids" in data:
+            co_facs = data.pop("co_faculty_ids") or []
+            for fid in co_facs:
+                AcademicService._get_or_404(db, FacultyModel, fid, "Co-teaching faculty")
+            data["co_faculty_ids_json"] = json.dumps(list(co_facs))
+
         merged = {
-            "subject_id": updates.get("subject_id", model.subject_id),
-            "section_id": updates.get("section_id", model.section_id),
-            "batch_id": updates.get("batch_id", model.batch_id),
-            "faculty_id": updates.get("faculty_id", model.faculty_id),
-            "weekly_periods": updates.get("weekly_periods", model.weekly_periods),
-            "block_size": updates.get("block_size", model.block_size),
+            "subject_id": data.get("subject_id", model.subject_id),
+            "section_id": data.get("section_id", model.section_id),
+            "batch_id": data.get("batch_id", model.batch_id),
+            "faculty_id": data.get("faculty_id", model.faculty_id),
+            "weekly_periods": data.get("weekly_periods", model.weekly_periods),
+            "block_size": data.get("block_size", model.block_size),
         }
         AcademicService._validate_assignment(db, merged, exclude_id=asg_id)
-        AcademicService._apply_updates(model, updates)
+
+        # Field-level override tracking (never mark faculty_id changes as period/block overrides)
+        if model.curriculum_subject_id:
+            ovr = set(json.loads(model.overridden_fields_json or "[]"))
+            for field in ("weekly_periods", "block_size", "requires_faculty"):
+                if field in data and data[field] != getattr(model, field):
+                    ovr.add(field)
+            data["overridden_fields_json"] = json.dumps(sorted(ovr))
+
+        AcademicService._apply_updates(model, data)
         db.commit()
         db.refresh(model)
         return model

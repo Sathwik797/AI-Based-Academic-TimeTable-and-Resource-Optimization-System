@@ -74,4 +74,25 @@ export const timetableApi = {
     const res = await apiClient.put<ManualEditResponse>(`/timetable/entries/${entryId}`, update);
     return res.data;
   },
+
+  publishTimetable: async (timetableId: string, confirmRegenerate = false): Promise<{ id: string; is_published: boolean }> => {
+    const res = await apiClient.post<{ id: string; is_published: boolean }>(
+      `/timetable/${timetableId}/publish`,
+      null,
+      { params: { confirm_regenerate: confirmRegenerate } }
+    );
+    return res.data;
+  },
+
+  getExportUrl: (
+    viewType: 'section' | 'faculty' | 'laboratory' | 'department',
+    entityId: string,
+    format: 'csv' | 'xlsx' | 'pdf',
+    academicTerm?: string
+  ): string => {
+    const baseUrl = apiClient.defaults.baseURL || '/api/v1';
+    const params = new URLSearchParams({ format });
+    if (academicTerm) params.set('academic_term', academicTerm);
+    return `${baseUrl}/timetable/${viewType}/${encodeURIComponent(entityId)}/export?${params.toString()}`;
+  },
 };

@@ -3,6 +3,7 @@ Manual timetable editing router with real-time hard-constraint conflict revalida
 """
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from backend.auth import require_admin
 from backend.database import get_db
 from backend.schemas import ManualEditResponse, TimetableEntryUpdate
 from backend.services.timetable_service import TimetableService
@@ -10,7 +11,7 @@ from backend.services.timetable_service import TimetableService
 router = APIRouter(prefix="/timetable/entries", tags=["Manual Timetable Editor"])
 
 
-@router.put("/{entry_id}", response_model=ManualEditResponse)
+@router.put("/{entry_id}", response_model=ManualEditResponse, dependencies=[Depends(require_admin)])
 def edit_timetable_entry(
     entry_id: str,
     update: TimetableEntryUpdate,

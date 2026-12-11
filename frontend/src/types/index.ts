@@ -10,6 +10,7 @@ export interface AcademicYear {
   year_number: number;
   semester: number;
   academic_term: string;
+  regulation?: string;
 }
 
 export interface Classroom {
@@ -74,6 +75,66 @@ export interface CourseAssignment {
   faculty_id?: string | null;
   weekly_periods: number;
   block_size: number;
+  requires_faculty?: boolean;
+  co_faculty_ids?: string[];
+  co_faculty_ids_json?: string;
+  curriculum_subject_id?: string | null;
+  overridden_fields_json?: string;
+  applied_curriculum_revision?: number | null;
+}
+
+export interface CurriculumSubject {
+  id: string;
+  curriculum_id: string;
+  subject_id: string;
+  default_weekly_periods: number;
+  default_block_size: number;
+  applies_to_all_batches: boolean;
+  default_requires_faculty: boolean;
+}
+
+export interface Curriculum {
+  id: string;
+  department_id: string;
+  regulation: string;
+  year_number: number;
+  semester: number;
+  name: string;
+  revision: number;
+  is_active: boolean;
+  subjects: CurriculumSubject[];
+}
+
+export interface CurriculumApplySectionReport {
+  section_id: string;
+  section_name: string;
+  to_create: string[];
+  to_update_default: string[];
+  skipped_overridden: string[];
+  skipped_published_locked: string[];
+  missing_batches: string[];
+  warnings: string[];
+}
+
+export interface CurriculumApplyResponse {
+  curriculum_id: string;
+  dry_run: boolean;
+  curriculum_revision: number;
+  assignment_state_hash: string;
+  created_count: number;
+  updated_count: number;
+  sections: CurriculumApplySectionReport[];
+}
+
+export interface SectionPeriodSummary {
+  section_id: string;
+  teachable_capacity: number;
+  whole_section_periods: number;
+  per_batch_periods: Record<string, number>;
+  lower_bound_student_periods: number;
+  remaining_lower_bound: number;
+  is_lower_bound_exceeded: boolean;
+  feasibility_warnings: string[];
 }
 
 export interface SoftWeights {
@@ -97,6 +158,10 @@ export interface GenerationRequest {
   config_name: string;
   academic_term?: string;
   academic_year_id?: string;
+  section_id?: string;
+  allocate_lab_rooms?: boolean;
+  publish?: boolean;
+  confirm_regenerate?: boolean;
   time_limit_seconds: number;
   random_seed?: number;
   allow_partial?: boolean;
@@ -167,6 +232,8 @@ export interface TimetableGridCell {
   subject_type: 'THEORY' | 'PRACTICAL';
   faculty_id: string;
   faculty_name: string;
+  faculty_ids?: string[];
+  faculty_names?: string[];
   section_id: string;
   section_name: string;
   batch_id?: string | null;

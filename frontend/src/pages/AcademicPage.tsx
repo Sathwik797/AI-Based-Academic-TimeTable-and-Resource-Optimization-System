@@ -13,6 +13,7 @@ import {
   Section,
   Subject,
 } from '../types';
+import { CurriculumManagerPanel } from '../components/academic/CurriculumManagerPanel';
 import {
   BookOpen,
   Check,
@@ -30,7 +31,7 @@ import {
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export const AcademicPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'sections' | 'faculty' | 'labs' | 'subjects' | 'assignments'>('sections');
+  const [activeTab, setActiveTab] = useState<'sections' | 'faculty' | 'labs' | 'subjects' | 'curriculum' | 'assignments'>('sections');
   const [departments, setDepartments] = useState<Department[]>([]);
   const [academicYears, setAcademicYears] = useState<AcademicYear[]>([]);
   const [classrooms, setClassrooms] = useState<Classroom[]>([]);
@@ -432,6 +433,7 @@ export const AcademicPage: React.FC = () => {
     { id: 'faculty', label: 'Faculty & Availability', icon: Users },
     { id: 'labs', label: 'Shared Laboratories', icon: FlaskConical },
     { id: 'subjects', label: 'Curriculum Subjects', icon: BookOpen },
+    { id: 'curriculum', label: 'Curriculum & Periods', icon: Layers },
     { id: 'assignments', label: 'Course Assignments', icon: Layers },
   ];
 
@@ -1154,6 +1156,18 @@ export const AcademicPage: React.FC = () => {
                 </table>
               </div>
             </div>
+          )}
+
+          {activeTab === 'curriculum' && (
+            <CurriculumManagerPanel
+              departments={departments}
+              academicYears={academicYears}
+              sections={sections}
+              subjects={subjects}
+              assignments={assignments}
+              onRefresh={fetchAll}
+              onBanner={setBanner}
+            />
           )}
 
           {activeTab === 'assignments' && (

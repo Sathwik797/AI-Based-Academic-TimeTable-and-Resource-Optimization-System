@@ -3,15 +3,9 @@ Phase B Automated Test Suite:
 Covers Optimizer-Driven Faculty Selection (Step 1A), Hard Faculty Workload Limits (Step 1B),
 Cross-Branch Conflict Prevention & Regeneration Safety (Step 2), and Migration Compatibility.
 """
-import os
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 
 from backend.adapter import DatabaseAdapter
-from backend.database import Base, get_db
-from backend.main import app
 from backend.models import (
     AcademicYearModel,
     ClassroomModel,
@@ -306,61 +300,38 @@ def test_9_and_10_min_one_free_teaching_period_excluding_breaks():
 # ---------------------------------------------------------------------------
 
 @pytest.fixture
-def cross_branch_api():
-    """Isolated SQLite DB with two branches (CSE, ECE) in 2026-2027 ODD and a shared faculty & lab."""
-    test_db = "./test_phase_b.db"
-    if os.path.exists(test_db):
-        os.remove(test_db)
-
-    engine = create_engine(f"sqlite:///{test_db}", connect_args={"check_same_thread": False})
-    Base.metadata.create_all(bind=engine)
-    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-    db = TestingSessionLocal()
-    db.add_all([
-        DepartmentModel(id="DEP_CSE", code="CSE", name="CSE"),
-        DepartmentModel(id="DEP_ECE", code="ECE", name="ECE"),
-        AcademicYearModel(id="AY_CSE", department_id="DEP_CSE", year_number=3, semester=5, academic_term="2026-2027 ODD"),
-        AcademicYearModel(id="AY_ECE", department_id="DEP_ECE", year_number=3, semester=5, academic_term="2026-2027 ODD"),
-        AcademicYearModel(id="AY_CSE_EVEN", department_id="DEP_CSE", year_number=3, semester=6, academic_term="2026-2027 EVEN"),
-        ClassroomModel(id="CR_C1", name="Room C1", capacity=60),
-        ClassroomModel(id="CR_E1", name="Room E1", capacity=60),
-        ClassroomModel(id="CR_C2", name="Room C2", capacity=60),
-        SectionModel(id="SEC_CSE", department_id="DEP_CSE", academic_year_id="AY_CSE", name="CSE 3A", student_count=50, fixed_classroom_id="CR_C1"),
-        SectionModel(id="SEC_ECE", department_id="DEP_ECE", academic_year_id="AY_ECE", name="ECE 3A", student_count=50, fixed_classroom_id="CR_E1"),
-        SectionModel(id="SEC_CSE_EVEN", department_id="DEP_CSE", academic_year_id="AY_CSE_EVEN", name="CSE 3A Even", student_count=50, fixed_classroom_id="CR_C2"),
-        LaboratoryModel(id="LAB_SHARED", name="Shared Lab", lab_type="SYSTEMS_LAB", capacity=60),
-        SubjectModel(id="SUB_MATH", code="MA301", name="Maths", subject_type="THEORY"),
-        SubjectModel(id="SUB_LAB", code="CS301L", name="Shared Lab", subject_type="PRACTICAL", required_lab_type="SYSTEMS_LAB"),
-        FacultyModel(id="FAC_SHARED", name="Dr. Shared", email="shared@college.edu", department_id="DEP_CSE", max_daily_periods=4, max_weekly_periods=12, min_daily_free_periods=1),
-        FacultyEligibilityModel(id="EL1", faculty_id="FAC_SHARED", subject_id="SUB_MATH"),
-        FacultyEligibilityModel(id="EL2", faculty_id="FAC_SHARED", subject_id="SUB_LAB"),
-        # Course assignments with faculty_id=None (optimizer must select!)
-        CourseAssignmentModel(id="ASG_CSE_M", subject_id="SUB_MATH", section_id="SEC_CSE", faculty_id=None, weekly_periods=1, block_size=1),
-        CourseAssignmentModel(id="ASG_CSE_L", subject_id="SUB_LAB", section_id="SEC_CSE", faculty_id=None, weekly_periods=2, block_size=2),
-        CourseAssignmentModel(id="ASG_ECE_M", subject_id="SUB_MATH", section_id="SEC_ECE", faculty_id=None, weekly_periods=1, block_size=1),
-        CourseAssignmentModel(id="ASG_ECE_L", subject_id="SUB_LAB", section_id="SEC_ECE", faculty_id=None, weekly_periods=2, block_size=2),
-        CourseAssignmentModel(id="ASG_EVEN_M", subject_id="SUB_MATH", section_id="SEC_CSE_EVEN", faculty_id=None, weekly_periods=1, block_size=1),
-    ])
-    db.commit()
-    db.close()
-
-    def override_get_db():
-        s = TestingSessionLocal()
-        try:
-            yield s
-        finally:
-            s.close()
-
-    app.dependency_overrides[get_db] = override_get_db
-    client = TestClient(app)
-    yield client, TestingSessionLocal
-    app.dependency_overrides.clear()
-    if os.path.exists(test_db):
-        try:
-            os.remove(test_db)
-        except Exception:
-            pass
+def cross_branch_api(database_factory, api_client_factory):
+    """Temporary two-branch dataset with enforced foreign keys."""
+    with database_factory(seed=False) as (_, sessions):
+        with sessions() as db:
+            db.add_all([
+                DepartmentModel(id="DEP_CSE", code="CSE", name="CSE"),
+                DepartmentModel(id="DEP_ECE", code="ECE", name="ECE"),
+                AcademicYearModel(id="AY_CSE", department_id="DEP_CSE", year_number=3, semester=5, academic_term="2026-2027 ODD"),
+                AcademicYearModel(id="AY_ECE", department_id="DEP_ECE", year_number=3, semester=5, academic_term="2026-2027 ODD"),
+                AcademicYearModel(id="AY_CSE_EVEN", department_id="DEP_CSE", year_number=3, semester=6, academic_term="2026-2027 EVEN"),
+                ClassroomModel(id="CR_C1", name="Room C1", capacity=60),
+                ClassroomModel(id="CR_E1", name="Room E1", capacity=60),
+                ClassroomModel(id="CR_C2", name="Room C2", capacity=60),
+                SectionModel(id="SEC_CSE", department_id="DEP_CSE", academic_year_id="AY_CSE", name="CSE 3A", student_count=50, fixed_classroom_id="CR_C1"),
+                SectionModel(id="SEC_ECE", department_id="DEP_ECE", academic_year_id="AY_ECE", name="ECE 3A", student_count=50, fixed_classroom_id="CR_E1"),
+                SectionModel(id="SEC_CSE_EVEN", department_id="DEP_CSE", academic_year_id="AY_CSE_EVEN", name="CSE 3A Even", student_count=50, fixed_classroom_id="CR_C2"),
+                LaboratoryModel(id="LAB_SHARED", name="Shared Lab", lab_type="SYSTEMS_LAB", capacity=60),
+                SubjectModel(id="SUB_MATH", code="MA301", name="Maths", subject_type="THEORY"),
+                SubjectModel(id="SUB_LAB", code="CS301L", name="Shared Lab", subject_type="PRACTICAL", required_lab_type="SYSTEMS_LAB"),
+                FacultyModel(id="FAC_SHARED", name="Dr. Shared", email="shared@college.edu", department_id="DEP_CSE", max_daily_periods=4, max_weekly_periods=12, min_daily_free_periods=1),
+                FacultyEligibilityModel(id="EL1", faculty_id="FAC_SHARED", subject_id="SUB_MATH"),
+                FacultyEligibilityModel(id="EL2", faculty_id="FAC_SHARED", subject_id="SUB_LAB"),
+                # Course assignments with faculty_id=None (optimizer must select!)
+                CourseAssignmentModel(id="ASG_CSE_M", subject_id="SUB_MATH", section_id="SEC_CSE", faculty_id=None, weekly_periods=1, block_size=1),
+                CourseAssignmentModel(id="ASG_CSE_L", subject_id="SUB_LAB", section_id="SEC_CSE", faculty_id=None, weekly_periods=2, block_size=2),
+                CourseAssignmentModel(id="ASG_ECE_M", subject_id="SUB_MATH", section_id="SEC_ECE", faculty_id=None, weekly_periods=1, block_size=1),
+                CourseAssignmentModel(id="ASG_ECE_L", subject_id="SUB_LAB", section_id="SEC_ECE", faculty_id=None, weekly_periods=2, block_size=2),
+                CourseAssignmentModel(id="ASG_EVEN_M", subject_id="SUB_MATH", section_id="SEC_CSE_EVEN", faculty_id=None, weekly_periods=1, block_size=1),
+            ])
+            db.commit()
+        with api_client_factory(sessions) as client:
+            yield client, sessions
 
 
 def test_11_to_16_cross_branch_conflicts_terms_drafts_regeneration_and_manual_edit(cross_branch_api):

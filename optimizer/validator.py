@@ -77,19 +77,48 @@ class TimetableValidator:
     def validate(self, schedule: List[ScheduledSlot], allow_partial: bool = False) -> ValidationReport:
         violations = []
 
-        # 1. Check Completeness (H5, H13)
+        # 1. Check Completeness & Session Identity (H5, H13)
         scheduled_session_ids = [slot.session_id for slot in schedule]
-        if len(scheduled_session_ids) != len(set(scheduled_session_ids)):
+        scheduled_id_set = set(scheduled_session_ids)
+        expected_id_set = set(self.sessions.keys())
+        if len(scheduled_session_ids) != len(scheduled_id_set):
             violations.append("[H5] Duplicate session_id found in schedule.")
-        if not allow_partial and len(scheduled_session_ids) != len(self.sessions):
-            violations.append(
-                f"[H13] Incomplete schedule: {len(scheduled_session_ids)} sessions scheduled out of {len(self.sessions)} expected."
-            )
+        unknown_ids = sorted(scheduled_id_set - expected_id_set)
+        if unknown_ids:
+            violations.append(f"[H5-UNKNOWN] Unknown session_id(s) in schedule: {unknown_ids}")
+        if not allow_partial:
+            missing_ids = sorted(expected_id_set - scheduled_id_set)
+            if missing_ids or len(scheduled_session_ids) != len(self.sessions):
+                violations.append(
+                    f"[H13] Incomplete schedule: {len(scheduled_session_ids)} sessions scheduled out of {len(self.sessions)} expected (missing: {missing_ids[:5]})."
+                )
 
-        # 2. Check Working Hours & Breaks (H11, H12)
+        # 1b. Check Session Metadata Integrity
         for slot in schedule:
+            sess_obj = self.sessions.get(slot.session_id)
+            if sess_obj:
+                if slot.subject_id != sess_obj.subject_id:
+                    violations.append(f"[H5-META] Session {slot.session_id} subject_id {slot.subject_id} != expected {sess_obj.subject_id}.")
+                if slot.section_id != sess_obj.section_id:
+                    violations.append(f"[H5-META] Session {slot.session_id} section_id {slot.section_id} != expected {sess_obj.section_id}.")
+                if slot.duration != sess_obj.duration:
+                    violations.append(f"[H5-META] Session {slot.session_id} duration {slot.duration} != expected {sess_obj.duration}.")
+
+        # 2. Check Working Days, Working Hours, Periods Consistency & Breaks (H11, H12)
+        configured_days = set(self.time_config.days)
+        for slot in schedule:
+            if slot.day not in configured_days:
+                violations.append(f"[H11-DAY] Session {slot.session_id} scheduled on non-working day {slot.day}.")
+            if slot.duration <= 0 or slot.start_period < 0:
+                violations.append(f"[H11] Session {slot.session_id} has invalid start_period={slot.start_period} or duration={slot.duration}.")
+            else:
+                expected_periods = list(range(slot.start_period, slot.start_period + slot.duration))
+                if slot.periods != expected_periods:
+                    violations.append(
+                        f"[H9] Session {slot.session_id} periods {slot.periods} != expected contiguous {expected_periods}."
+                    )
             for p in slot.periods:
-                if p >= self.time_config.periods_per_day:
+                if p < 0 or p >= self.time_config.periods_per_day:
                     violations.append(f"[H11] Session {slot.session_id} scheduled outside working periods: period {p}.")
                 if p in self.time_config.break_periods:
                     violations.append(f"[H12] Session {slot.session_id} scheduled during break period {p} on day {slot.day}.")
@@ -148,9 +177,14 @@ class TimetableValidator:
                 continue
             if sess_obj and sess_obj.co_faculty_ids:
                 expected_team = set(([sess_obj.faculty_id] if sess_obj.faculty_id else []) + list(sess_obj.co_faculty_ids))
-                if not expected_team.issubset(set(fac_ids)):
+                if set(fac_ids) != expected_team:
                     violations.append(
-                        f"[H3-CO] Co-teaching session {slot.session_id} missing required faculty: expected {sorted(expected_team)}, got {fac_ids}."
+                        f"[H3-CO] Co-teaching session {slot.session_id} faculty mismatch: expected {sorted(expected_team)}, got {sorted(set(fac_ids))}."
+                    )
+            elif sess_obj and sess_obj.faculty_id is not None:
+                if tuple(fac_ids) != (sess_obj.faculty_id,):
+                    violations.append(
+                        f"[H3-PIN] Session {slot.session_id} pinned to {sess_obj.faculty_id}, got {fac_ids}."
                     )
             elif not fac_ids:
                 violations.append(f"[H5] Session {slot.session_id} has no assigned faculty.")

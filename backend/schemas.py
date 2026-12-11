@@ -39,6 +39,7 @@ class AcademicYearBase(BaseModel):
     year_number: int
     semester: int
     academic_term: str
+    regulation: Optional[str] = None
 
 
 class AcademicYearCreate(AcademicYearBase):
@@ -55,6 +56,7 @@ class AcademicYearUpdate(BaseModel):
     year_number: Optional[int] = None
     semester: Optional[int] = None
     academic_term: Optional[str] = None
+    regulation: Optional[str] = None
 
 
 # --- Classroom ---
@@ -233,14 +235,27 @@ class CourseAssignmentBase(BaseModel):
     faculty_id: Optional[str] = None
     weekly_periods: int
     block_size: int = 1
+    requires_faculty: bool = True
+    co_faculty_ids: List[str] = []
 
 
 class CourseAssignmentCreate(CourseAssignmentBase):
     id: str
 
 
-class CourseAssignmentRead(CourseAssignmentBase):
+class CourseAssignmentRead(BaseModel):
     id: str
+    subject_id: str
+    section_id: str
+    batch_id: Optional[str] = None
+    faculty_id: Optional[str] = None
+    weekly_periods: int
+    block_size: int = 1
+    requires_faculty: bool = True
+    co_faculty_ids_json: str = "[]"
+    curriculum_subject_id: Optional[str] = None
+    overridden_fields_json: str = "[]"
+    applied_curriculum_revision: Optional[int] = None
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -251,6 +266,104 @@ class CourseAssignmentUpdate(BaseModel):
     faculty_id: Optional[str] = None
     weekly_periods: Optional[int] = None
     block_size: Optional[int] = None
+    requires_faculty: Optional[bool] = None
+    co_faculty_ids: Optional[List[str]] = None
+
+
+# --- Curriculum Management (CP-1 / CP-2) ---
+class CurriculumSubjectBase(BaseModel):
+    subject_id: str
+    default_weekly_periods: int
+    default_block_size: int = 1
+    applies_to_all_batches: bool = False
+    default_requires_faculty: bool = True
+
+
+class CurriculumSubjectCreate(CurriculumSubjectBase):
+    id: str
+
+
+class CurriculumSubjectUpdate(BaseModel):
+    default_weekly_periods: Optional[int] = None
+    default_block_size: Optional[int] = None
+    applies_to_all_batches: Optional[bool] = None
+    default_requires_faculty: Optional[bool] = None
+
+
+class CurriculumSubjectRead(CurriculumSubjectBase):
+    id: str
+    curriculum_id: str
+    model_config = ConfigDict(from_attributes=True)
+
+
+class CurriculumBase(BaseModel):
+    department_id: str
+    regulation: str
+    year_number: int
+    semester: int
+    name: str
+
+
+class CurriculumCreate(CurriculumBase):
+    id: str
+
+
+class CurriculumUpdate(BaseModel):
+    name: Optional[str] = None
+    regulation: Optional[str] = None
+    is_active: Optional[bool] = None
+
+
+class CurriculumRead(CurriculumBase):
+    id: str
+    revision: int
+    is_active: bool
+    archived_at: Optional[datetime] = None
+    subjects: List[CurriculumSubjectRead] = []
+    model_config = ConfigDict(from_attributes=True)
+
+
+class CurriculumApplyRequest(BaseModel):
+    section_ids: List[str]
+    dry_run: bool = True
+    expected_curriculum_revision: Optional[int] = None
+    assignment_state_hash: Optional[str] = None
+
+
+class CurriculumApplySectionReport(BaseModel):
+    section_id: str
+    section_name: str
+    to_create: List[str] = []
+    to_update_default: List[str] = []
+    skipped_overridden: List[str] = []
+    skipped_published_locked: List[str] = []
+    missing_batches: List[str] = []
+    warnings: List[str] = []
+
+
+class CurriculumApplyResponse(BaseModel):
+    curriculum_id: str
+    dry_run: bool
+    curriculum_revision: int
+    assignment_state_hash: str
+    created_count: int = 0
+    updated_count: int = 0
+    sections: List[CurriculumApplySectionReport] = []
+
+
+class ResetToCurriculumRequest(BaseModel):
+    fields: List[str] = ["weekly_periods", "block_size"]
+
+
+class SectionPeriodSummaryResponse(BaseModel):
+    section_id: str
+    teachable_capacity: int
+    whole_section_periods: int
+    per_batch_periods: Dict[str, int] = {}
+    lower_bound_student_periods: int
+    remaining_lower_bound: int
+    is_lower_bound_exceeded: bool
+    feasibility_warnings: List[str] = []
 
 
 # --- Timetable & Optimization ---
@@ -275,9 +388,13 @@ class OptimizationTriggerRequest(BaseModel):
     config_name: str = "Standard College Schedule Config"
     academic_term: Optional[str] = None
     academic_year_id: Optional[str] = None
+    section_id: Optional[str] = None
     time_limit_seconds: float = 30.0
     random_seed: Optional[int] = 42
     allow_partial: bool = False
+    allocate_lab_rooms: bool = True
+    publish: bool = True
+    confirm_regenerate: bool = False
     weights: SoftWeightsSchema = SoftWeightsSchema()
     time_grid: TimeGridSchema = TimeGridSchema()
 
@@ -295,8 +412,10 @@ class TimetableGridCell(BaseModel):
     subject_code: str
     subject_name: str
     subject_type: str
-    faculty_id: str
+    faculty_id: Optional[str] = None
     faculty_name: str
+    faculty_ids: List[str] = []
+    faculty_names: List[str] = []
     section_id: str
     section_name: str
     batch_id: Optional[str] = None
@@ -390,6 +509,8 @@ class TimetableEntryRead(BaseModel):
     id: str
     assignment_id: str
     faculty_id: Optional[str] = None
+    session_id: Optional[str] = None
+    faculty_ids_json: str = "[]"
     session_index: int
     day: int
     start_period: int
@@ -397,6 +518,37 @@ class TimetableEntryRead(BaseModel):
     classroom_id: str
     laboratory_id: Optional[str] = None
     model_config = ConfigDict(from_attributes=True)
+
+
+# --- Auth & RBAC (P6) ---
+class UserCreate(BaseModel):
+    id: str
+    email: str
+    full_name: str
+    password: str
+    role: str = "FACULTY"
+    faculty_id: Optional[str] = None
+
+
+class UserRead(BaseModel):
+    id: str
+    email: str
+    full_name: str
+    role: str
+    faculty_id: Optional[str] = None
+    is_active: bool
+    model_config = ConfigDict(from_attributes=True)
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserRead
 
 
 class OptimizationRunRead(BaseModel):

@@ -79,7 +79,25 @@ class TimetableService:
         return filtered
 
     @staticmethod
-    def _build_grid_cell(entry: TimetableEntryModel) -> TimetableGridCell:
+    def _entry_faculty_ids(entry: TimetableEntryModel) -> List[str]:
+        asg = entry.assignment
+        if asg and not getattr(asg, "requires_faculty", True):
+            return []
+        if getattr(entry, "faculty_ids_json", None):
+            try:
+                parsed = [fid for fid in json.loads(entry.faculty_ids_json) if fid]
+                if parsed:
+                    return parsed
+            except Exception:
+                pass
+        if entry.faculty_id:
+            return [entry.faculty_id]
+        if asg and asg.faculty_id:
+            return [asg.faculty_id]
+        return []
+
+    @staticmethod
+    def _build_grid_cell(entry: TimetableEntryModel, faculty_name_map: Optional[Dict[str, str]] = None) -> TimetableGridCell:
         asg = entry.assignment
         sub = asg.subject
         fac = entry.faculty or asg.faculty
@@ -87,17 +105,32 @@ class TimetableService:
         cr = entry.classroom
         lab = entry.laboratory
 
+        fac_ids = TimetableService._entry_faculty_ids(entry)
+        if not getattr(asg, "requires_faculty", True):
+            fac_id_display: Optional[str] = None
+            fac_name_display = "No Faculty"
+            fac_names: List[str] = []
+        else:
+            if faculty_name_map:
+                fac_names = [faculty_name_map.get(fid, fid) for fid in fac_ids]
+            else:
+                fac_names = [fac.name] if fac and len(fac_ids) == 1 else fac_ids
+            fac_id_display = fac_ids[0] if fac_ids else "UNASSIGNED"
+            fac_name_display = " / ".join(fac_names) if fac_names else (fac.name if fac else "Unassigned")
+
         periods_occupied = list(range(entry.start_period, entry.start_period + entry.duration))
 
         return TimetableGridCell(
             entry_id=entry.id,
-            session_id=f"{asg.id}_S{entry.session_index}",
+            session_id=entry.session_id or f"{asg.id}_S{entry.session_index}",
             assignment_id=asg.id,
             subject_code=sub.code,
             subject_name=sub.name,
             subject_type=sub.subject_type,
-            faculty_id=fac.id if fac else "UNASSIGNED",
-            faculty_name=fac.name if fac else "Unassigned",
+            faculty_id=fac_id_display,
+            faculty_name=fac_name_display,
+            faculty_ids=fac_ids,
+            faculty_names=fac_names,
             section_id=sec.id,
             section_name=sec.name,
             batch_id=asg.batch_id,
@@ -123,6 +156,7 @@ class TimetableService:
         cells = []
         if tts:
             tt_ids = [t.id for t in tts]
+            fac_map = {f.id: f.name for f in db.query(FacultyModel).all()}
             entries = (
                 db.query(TimetableEntryModel)
                 .join(CourseAssignmentModel)
@@ -132,7 +166,7 @@ class TimetableService:
                 )
                 .all()
             )
-            cells = [cls._build_grid_cell(e) for e in entries]
+            cells = [cls._build_grid_cell(e, fac_map) for e in entries]
 
         return TimetableViewResponse(
             view_type="section",
@@ -154,17 +188,18 @@ class TimetableService:
         cells = []
         if tts:
             tt_ids = [t.id for t in tts]
-            entries = (
+            fac_map = {f.id: f.name for f in db.query(FacultyModel).all()}
+            all_entries = (
                 db.query(TimetableEntryModel)
                 .join(CourseAssignmentModel)
-                .filter(
-                    TimetableEntryModel.timetable_id.in_(tt_ids),
-                    (TimetableEntryModel.faculty_id == faculty_id)
-                    | ((TimetableEntryModel.faculty_id.is_(None)) & (CourseAssignmentModel.faculty_id == faculty_id)),
-                )
+                .filter(TimetableEntryModel.timetable_id.in_(tt_ids))
                 .all()
             )
-            cells = [cls._build_grid_cell(e) for e in entries]
+            cells = [
+                cls._build_grid_cell(e, fac_map)
+                for e in all_entries
+                if faculty_id in cls._entry_faculty_ids(e)
+            ]
 
         return TimetableViewResponse(
             view_type="faculty",
@@ -263,6 +298,11 @@ class TimetableService:
         tt = target_entry.timetable
         config_id = tt.optimization_run.config_id if (tt and tt.optimization_run) else None
         academic_term = tt.academic_term if tt else None
+        allocate_lab_rooms = (
+            bool(tt.optimization_run.allocate_lab_rooms)
+            if (tt and tt.optimization_run and getattr(tt.optimization_run, "allocate_lab_rooms", None) is not None)
+            else True
+        )
         inputs = DatabaseAdapter.load_optimizer_inputs(
             db,
             config_id=config_id,
@@ -270,9 +310,10 @@ class TimetableService:
             academic_year_id=tt.academic_year_id if tt else None,
             include_external_commitments=True,
             exclude_timetable_id=tt.id if tt else None,
+            section_ids=[tt.section_id] if (tt and tt.section_id) else None,
         )
 
-        # Build hypothetical schedule with per-assignment session index matching DataPreprocessor
+        # Build hypothetical schedule preserving persisted session_id & co-teaching faculty
         asg_counter: Dict[str, int] = {}
         proposed_slots: List[ScheduledSlot] = []
         for e in all_entries:
@@ -281,19 +322,20 @@ class TimetableService:
             asg_counter[asg.id] = asg_counter.get(asg.id, 0) + 1
             sess_idx = asg_counter[asg.id]
 
-            # Check if this is the target entry being modified
             day = update.day if e.id == entry_id else e.day
             start_p = update.start_period if e.id == entry_id else e.start_period
             lab_id = update.laboratory_id if (e.id == entry_id and update.laboratory_id is not None) else e.laboratory_id
-            effective_fac_id = e.faculty_id or asg.faculty_id or ""
+            fac_ids = tuple(cls._entry_faculty_ids(e))
+            effective_fac_id = fac_ids[0] if fac_ids else None
 
             periods = list(range(start_p, start_p + e.duration))
             slot = ScheduledSlot(
-                session_id=f"{asg.id}_S{sess_idx}",
+                session_id=e.session_id or f"{asg.id}_S{sess_idx}",
                 assignment_id=asg.id,
                 subject_id=asg.subject_id,
                 section_id=asg.section_id,
                 faculty_id=effective_fac_id,
+                faculty_ids=fac_ids,
                 day=day,
                 start_period=start_p,
                 duration=e.duration,
@@ -305,7 +347,7 @@ class TimetableService:
             )
             proposed_slots.append(slot)
 
-        # Independent revalidation (including cross-branch commitments and workload limits)
+        # Independent revalidation (including cross-branch/section commitments and workload limits)
         pre = DataPreprocessor(
             inputs["time_config"],
             inputs["sections"],
@@ -317,6 +359,7 @@ class TimetableService:
             batches=inputs["batches"],
             faculty=inputs["faculty"],
             external_lab_blocks=inputs["external_lab_blocks"],
+            allocate_lab_rooms=allocate_lab_rooms,
         )
         sessions = pre.generate_sessions()
 
@@ -330,6 +373,7 @@ class TimetableService:
             faculty_eligibility={k: v.eligible_subject_ids for k, v in inputs["faculty_eligibility"].items()},
             faculty=inputs["faculty"],
             external_lab_blocks=inputs["external_lab_blocks"],
+            allocate_lab_rooms=allocate_lab_rooms,
         )
 
         tt_is_partial = False

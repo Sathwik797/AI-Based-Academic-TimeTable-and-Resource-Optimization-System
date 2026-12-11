@@ -43,6 +43,17 @@ class SoftConstraintBuilder:
         )
         self.undesirable_slots = undesirable_slots if undesirable_slots is not None else {(4, 5), (4, 6)}
         self.penalty_terms: List[cp_model.LinearExpr] = []
+        self._sessions_by_id: Dict[str, SchedulableSession] = {s.id: s for s in sessions}
+        self._u_sessions_by_fac: Dict[str, List[SchedulableSession]] = {}
+        if self.u is not None:
+            seen: Dict[str, Set[str]] = {}
+            for s_id, _d, _p, f_id in self.u.keys():
+                if f_id not in seen:
+                    seen[f_id] = set()
+                    self._u_sessions_by_fac[f_id] = []
+                if s_id not in seen[f_id] and s_id in self._sessions_by_id:
+                    seen[f_id].add(s_id)
+                    self._u_sessions_by_fac[f_id].append(self._sessions_by_id[s_id])
 
     def get_period_active_var(self, s: SchedulableSession, d: int, p: int) -> List[cp_model.IntVar]:
         """Returns the indicator terms for session s being active at day d, period p."""
@@ -56,7 +67,7 @@ class SoftConstraintBuilder:
         """Returns indicator terms for faculty fac_id teaching at day d, period p."""
         terms = []
         if self.u is not None:
-            for s in self.sessions:
+            for s in self._u_sessions_by_fac.get(fac_id, []):
                 for start_p in range(max(0, p - s.duration + 1), p + 1):
                     if (s.id, d, start_p, fac_id) in self.u:
                         terms.append(self.u[s.id, d, start_p, fac_id])
@@ -70,7 +81,7 @@ class SoftConstraintBuilder:
         """Returns weighted duration terms for faculty fac_id on day d."""
         terms = []
         if self.u is not None:
-            for s in self.sessions:
+            for s in self._u_sessions_by_fac.get(fac_id, []):
                 for p in range(self.time_config.periods_per_day):
                     if (s.id, d, p, fac_id) in self.u:
                         terms.append(s.duration * self.u[s.id, d, p, fac_id])
