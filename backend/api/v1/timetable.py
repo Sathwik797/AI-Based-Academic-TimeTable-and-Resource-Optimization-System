@@ -9,9 +9,11 @@ from backend.database import get_db
 from backend.schemas import (
     BenchmarkComparisonResponse,
     DashboardAnalyticsResponse,
+    DashboardSummaryResponse,
     GenerationResponse,
     OptimizationRunRead,
     OptimizationTriggerRequest,
+    TimetableReviewSummaryResponse,
     TimetableViewResponse,
 )
 from backend.services.export_service import ExportService
@@ -67,6 +69,15 @@ def get_latest_analytics(
     return TimetableService.get_latest_analytics(db, academic_term=academic_term)
 
 
+@router.get("/dashboard/summary", response_model=DashboardSummaryResponse)
+def get_dashboard_summary(
+    academic_term: Optional[str] = Query(None),
+    db: Session = Depends(get_db),
+):
+    """Retrieves consolidated term-scoped dashboard statistics, department progress, college-wide faculty workload, and recent generations."""
+    return TimetableService.get_dashboard_summary(db, academic_term=academic_term)
+
+
 @router.get("/benchmark", response_model=BenchmarkComparisonResponse)
 def run_benchmark_comparison(
     academic_term: Optional[str] = Query(None),
@@ -81,11 +92,26 @@ def run_benchmark_comparison(
 def get_section_timetable(
     section_id: str,
     academic_term: Optional[str] = Query(None),
+    timetable_id: Optional[str] = Query(None),
     db: Session = Depends(get_db),
 ):
-    """Retrieves the section-wise timetable grid."""
+    """Retrieves the section-wise timetable grid (active confirmed, or specific draft when timetable_id is provided)."""
     try:
-        return TimetableService.get_section_timetable(db, section_id, academic_term=academic_term)
+        return TimetableService.get_section_timetable(
+            db, section_id, academic_term=academic_term, timetable_id=timetable_id
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.get("/{timetable_id}/review-summary", response_model=TimetableReviewSummaryResponse)
+def get_timetable_review_summary(
+    timetable_id: str,
+    db: Session = Depends(get_db),
+):
+    """Retrieves section-wise period coverage and confirmation replacement conflicts for a generated timetable."""
+    try:
+        return TimetableService.get_timetable_review_summary(db, timetable_id)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
 

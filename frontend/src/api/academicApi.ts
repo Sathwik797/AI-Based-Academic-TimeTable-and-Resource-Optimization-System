@@ -1,5 +1,7 @@
 import { apiClient } from './client';
 import {
+  AcademicTermSettings,
+  AcademicTermSettingsUpdate,
   AcademicYear,
   Classroom,
   CourseAssignment,
@@ -25,6 +27,13 @@ export const academicApi = {
     const res = await apiClient.post<Department>('/academic/departments', payload);
     return res.data;
   },
+  updateDepartment: async (departmentId: string, payload: Partial<Department>): Promise<Department> => {
+    const res = await apiClient.put<Department>(`/academic/departments/${encodeURIComponent(departmentId)}`, payload);
+    return res.data;
+  },
+  deleteDepartment: async (departmentId: string): Promise<void> => {
+    await apiClient.delete(`/academic/departments/${encodeURIComponent(departmentId)}`);
+  },
   getAcademicYears: async (): Promise<AcademicYear[]> => {
     const res = await apiClient.get<AcademicYear[]>('/academic/academic-years');
     return res.data;
@@ -41,6 +50,10 @@ export const academicApi = {
     const res = await apiClient.post<Classroom>('/academic/classrooms', payload);
     return res.data;
   },
+  updateClassroom: async (classroomId: string, payload: Partial<Classroom>): Promise<Classroom> => {
+    const res = await apiClient.put<Classroom>(`/academic/classrooms/${encodeURIComponent(classroomId)}`, payload);
+    return res.data;
+  },
   deleteClassroom: async (classroomId: string): Promise<void> => {
     await apiClient.delete(`/academic/classrooms/${encodeURIComponent(classroomId)}`);
   },
@@ -50,6 +63,10 @@ export const academicApi = {
   },
   createSection: async (payload: Section): Promise<Section> => {
     const res = await apiClient.post<Section>('/academic/sections', payload);
+    return res.data;
+  },
+  updateSection: async (sectionId: string, payload: Partial<Section>): Promise<Section> => {
+    const res = await apiClient.put<Section>(`/academic/sections/${encodeURIComponent(sectionId)}`, payload);
     return res.data;
   },
   deleteSection: async (sectionId: string): Promise<void> => {
@@ -72,6 +89,10 @@ export const academicApi = {
   },
   createSubject: async (payload: Subject): Promise<Subject> => {
     const res = await apiClient.post<Subject>('/academic/subjects', payload);
+    return res.data;
+  },
+  updateSubject: async (subjectId: string, payload: Partial<Subject>): Promise<Subject> => {
+    const res = await apiClient.put<Subject>(`/academic/subjects/${encodeURIComponent(subjectId)}`, payload);
     return res.data;
   },
   deleteSubject: async (subjectId: string): Promise<void> => {
@@ -181,6 +202,21 @@ export const academicApi = {
       `/academic/curricula/${encodeURIComponent(curriculumId)}/apply`,
       payload
     );
+    return res.data;
+  },
+  getTermSettings: async (academicTerm: string): Promise<AcademicTermSettings> => {
+    const res = await apiClient.get<AcademicTermSettings>('/academic/term-settings', {
+      params: { academic_term: academicTerm },
+    });
+    return res.data;
+  },
+  updateTermSettings: async (
+    academicTerm: string,
+    payload: AcademicTermSettingsUpdate
+  ): Promise<AcademicTermSettings> => {
+    const res = await apiClient.put<AcademicTermSettings>('/academic/term-settings', payload, {
+      params: { academic_term: academicTerm },
+    });
     return res.data;
   },
 };

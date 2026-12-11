@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { MainLayout } from '../components/layout/MainLayout';
 import { TimetableGrid } from '../components/timetable/TimetableGrid';
 import { academicApi } from '../api/academicApi';
@@ -21,6 +22,9 @@ import {
 } from 'lucide-react';
 
 export const TimetableViewerPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const initialSectionParam = searchParams.get('section') || '';
+  const initialTimetableIdParam = searchParams.get('timetable_id') || '';
   const [viewMode, setViewMode] = useState<'section' | 'faculty' | 'laboratory' | 'department'>('section');
   const [sections, setSections] = useState<Section[]>([]);
   const [faculty, setFaculty] = useState<Faculty[]>([]);
@@ -54,8 +58,10 @@ export const TimetableViewerPage: React.FC = () => {
           setSelectedTerm(terms[0]);
         }
 
-        // Default to first section
-        if (s.length > 0) {
+        // Default to query section param if provided, else first section
+        if (initialSectionParam && s.some((sec) => sec.id === initialSectionParam)) {
+          setSelectedEntityId(initialSectionParam);
+        } else if (s.length > 0) {
           setSelectedEntityId(s[0].id);
         }
       } catch (err) {
@@ -75,7 +81,11 @@ export const TimetableViewerPage: React.FC = () => {
         let res: TimetableViewResponse | null = null;
         const termParam = selectedTerm || undefined;
         if (viewMode === 'section') {
-          res = await timetableApi.getSectionTimetable(selectedEntityId, termParam);
+          res = await timetableApi.getSectionTimetable(
+            selectedEntityId,
+            termParam,
+            initialTimetableIdParam || undefined
+          );
         } else if (viewMode === 'faculty') {
           res = await timetableApi.getFacultyTimetable(selectedEntityId, termParam);
         } else if (viewMode === 'laboratory') {

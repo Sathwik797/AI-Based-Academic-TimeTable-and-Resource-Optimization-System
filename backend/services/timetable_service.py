@@ -25,12 +25,19 @@ from backend.schemas import (
     BenchmarkAlgorithmSummary,
     BenchmarkComparisonResponse,
     BenchmarkComponentMetric,
+    ConflictingConfirmedSectionItem,
     DashboardAnalyticsResponse,
+    DashboardSummaryResponse,
+    DepartmentProgressItem,
     ManualEditResponse,
+    RecentGenerationItem,
+    SectionReviewItem,
     TimetableEntryRead,
     TimetableEntryUpdate,
     TimetableGridCell,
+    TimetableReviewSummaryResponse,
     TimetableViewResponse,
+    WorkloadBucketItem,
 )
 from optimizer.baseline_greedy import GreedyBaselineScheduler
 from optimizer.engine import TimetableOptimizer
@@ -147,13 +154,21 @@ class TimetableService:
 
     @classmethod
     def get_section_timetable(
-        cls, db: Session, section_id: str, academic_term: Optional[str] = None
+        cls,
+        db: Session,
+        section_id: str,
+        academic_term: Optional[str] = None,
+        timetable_id: Optional[str] = None,
     ) -> TimetableViewResponse:
         sec = db.query(SectionModel).filter(SectionModel.id == section_id).first()
         if not sec:
             raise ValueError(f"Section {section_id} not found")
 
-        tts = cls.get_active_timetables(db, academic_term=academic_term)
+        if timetable_id:
+            specific = db.query(TimetableModel).filter(TimetableModel.id == timetable_id).first()
+            tts = [specific] if specific else []
+        else:
+            tts = cls.get_active_timetables(db, academic_term=academic_term)
         cells = []
         if tts:
             tt_ids = [t.id for t in tts]
@@ -659,5 +674,345 @@ class TimetableService:
             ),
             penalty_reduction_percent=reduction,
             components=components,
+        )
+
+    @classmethod
+    def get_dashboard_summary(
+        cls, db: Session, academic_term: Optional[str] = None
+    ) -> DashboardSummaryResponse:
+        """
+        Consolidated term-scoped dashboard summary reusing Phase 1A workload limits
+        and Phase 1B active-confirmation scope logic.
+        """
+        resolved_term = academic_term
+        if not resolved_term:
+            first_ay = db.query(AcademicYearModel).order_by(AcademicYearModel.academic_term).first()
+            resolved_term = first_ay.academic_term if first_ay else None
+
+        departments = db.query(DepartmentModel).order_by(DepartmentModel.code).all()
+        dept_by_id = {d.id: d for d in departments}
+        academic_years = db.query(AcademicYearModel).all()
+        ay_by_id = {ay.id: ay for ay in academic_years}
+        all_sections = db.query(SectionModel).all()
+        sec_by_id = {s.id: s for s in all_sections}
+        all_faculty = db.query(FacultyModel).all()
+
+        if resolved_term:
+            term_ay_ids = {ay.id for ay in academic_years if ay.academic_term == resolved_term}
+            term_sections = [s for s in all_sections if s.academic_year_id in term_ay_ids]
+        else:
+            term_sections = all_sections
+        term_section_ids = {s.id for s in term_sections}
+
+        # Active confirmed timetables (Phase 1B scope logic)
+        published_query = db.query(TimetableModel).filter(TimetableModel.is_published == True)
+        if resolved_term:
+            published_query = published_query.filter(TimetableModel.academic_term == resolved_term)
+        published_timetables = published_query.all()
+
+        active_confirmed_section_ids = set()
+        faculty_occupied_slots: Dict[str, set] = {}
+
+        for tt in published_timetables:
+            try:
+                covered = DatabaseAdapter.timetable_section_ids(tt)
+            except Exception:
+                covered = {e.assignment.section_id for e in tt.entries if e.assignment}
+            active_confirmed_section_ids.update(covered & term_section_ids if term_section_ids else covered)
+
+            for entry in tt.entries:
+                fac_ids = cls._entry_faculty_ids(entry)
+                for fid in fac_ids:
+                    slots = faculty_occupied_slots.setdefault(fid, set())
+                    for p in range(entry.start_period, entry.start_period + entry.duration):
+                        slots.add((entry.day, p))
+
+        confirmed_count = len(active_confirmed_section_ids)
+        pending_count = max(0, len(term_sections) - confirmed_count)
+
+        # Department progress
+        dept_progress: List[DepartmentProgressItem] = []
+        for dept in departments:
+            d_secs = [s for s in term_sections if s.department_id == dept.id]
+            d_conf = sum(1 for s in d_secs if s.id in active_confirmed_section_ids)
+            pct = round((d_conf / len(d_secs)) * 100) if d_secs else 0
+            dept_progress.append(
+                DepartmentProgressItem(
+                    department_id=dept.id,
+                    code=dept.code,
+                    name=dept.name,
+                    confirmed_sections=d_conf,
+                    total_sections=len(d_secs),
+                    progress_percent=pct,
+                )
+            )
+
+        # College-wide faculty workload distribution (Phase 1A effective cap = min(30, max_weekly_periods or 30))
+        bucket_defs = [
+            ("≤ 12", lambda p: p <= 12),
+            ("13–16", lambda p: 13 <= p <= 16),
+            ("17–20", lambda p: 17 <= p <= 20),
+            ("21–24", lambda p: 21 <= p <= 24),
+            ("25–28", lambda p: 25 <= p <= 28),
+            ("29–30", lambda p: 29 <= p <= 30),
+            ("> 30", lambda p: p > 30),
+        ]
+        bucket_counts = [0] * len(bucket_defs)
+        total_periods_sum = 0
+        approaching_count = 0
+        within_count = 0
+        exceeding_count = 0
+
+        for fac in all_faculty:
+            periods = len(faculty_occupied_slots.get(fac.id, set()))
+            total_periods_sum += periods
+            effective_limit = min(30, fac.max_weekly_periods if fac.max_weekly_periods is not None else 30)
+            if periods > effective_limit:
+                exceeding_count += 1
+            else:
+                within_count += 1
+                if periods >= 0.9 * effective_limit:
+                    approaching_count += 1
+            for idx, (_lbl, pred) in enumerate(bucket_defs):
+                if pred(periods):
+                    bucket_counts[idx] += 1
+                    break
+
+        avg_workload = round(total_periods_sum / len(all_faculty), 1) if all_faculty else 0.0
+        workload_buckets = [
+            WorkloadBucketItem(label=lbl, count=bucket_counts[idx])
+            for idx, (lbl, _pred) in enumerate(bucket_defs)
+        ]
+
+        # Recent Timetable Generations
+        all_assignments = db.query(CourseAssignmentModel).all()
+        req_periods_by_sec: Dict[str, int] = {}
+        for a in all_assignments:
+            req_periods_by_sec[a.section_id] = req_periods_by_sec.get(a.section_id, 0) + a.weekly_periods
+
+        runs = cls.get_runs(db, academic_term=resolved_term)
+        run_ids = [r.id for r in runs[:10]]
+        tt_by_run: Dict[str, TimetableModel] = {}
+        if run_ids:
+            for tt in db.query(TimetableModel).filter(TimetableModel.run_id.in_(run_ids)).all():
+                tt_by_run[tt.run_id] = tt
+
+        def _year_ord(y: int) -> str:
+            return {1: "1st Year", 2: "2nd Year", 3: "3rd Year"}.get(y, f"{y}th Year")
+
+        def _format_tt_name(scope_ids: List[str]) -> str:
+            if not scope_ids:
+                return resolved_term or "Timetable Run"
+            secs = [sec_by_id[sid] for sid in scope_ids if sid in sec_by_id]
+            if not secs:
+                return f"{len(scope_ids)} Section(s)"
+            dept_codes = sorted({dept_by_id[s.department_id].code for s in secs if s.department_id in dept_by_id})
+            years = sorted({ay_by_id[s.academic_year_id].year_number for s in secs if s.academic_year_id in ay_by_id})
+            if len(secs) == 1:
+                s = secs[0]
+                d_str = dept_codes[0] if dept_codes else ""
+                y_str = _year_ord(years[0]) if years else ""
+                parts = [p for p in (d_str, y_str, s.name) if p]
+                return " · ".join(parts)
+            sec_names = sorted(s.name for s in secs)
+            sec_summary = ", ".join(sec_names[:2]) + (f" (+{len(sec_names) - 2})" if len(sec_names) > 2 else "")
+            if len(dept_codes) == 1 and len(years) == 1:
+                return f"{dept_codes[0]} · {_year_ord(years[0])} · {sec_summary}"
+            return f"{', '.join(dept_codes)} · {len(secs)} Sections"
+
+        recent_generations: List[RecentGenerationItem] = []
+        for r in runs[:10]:
+            val_data = {}
+            if r.validation_report_json:
+                try:
+                    val_data = json.loads(r.validation_report_json)
+                except Exception:
+                    val_data = {}
+
+            tt = tt_by_run.get(r.id)
+            scope_ids: List[str] = list(val_data.get("section_ids") or [])
+            if not scope_ids and tt:
+                if tt.section_id:
+                    scope_ids = [tt.section_id]
+                else:
+                    scope_ids = sorted({e.assignment.section_id for e in tt.entries if e.assignment})
+
+            gen_mode_raw = getattr(r, "generation_mode", None)
+            if gen_mode_raw == "sequential_section" or (not gen_mode_raw and len(scope_ids) == 1):
+                gen_mode = "Sequential"
+            elif gen_mode_raw == "joint" or (not gen_mode_raw and len(scope_ids) > 1):
+                gen_mode = "Combined"
+            else:
+                gen_mode = "Unavailable"
+
+            is_partial = bool(val_data.get("is_partial", False))
+            is_failed = r.status in ("INFEASIBLE", "MODEL_INVALID", "UNKNOWN") or val_data.get("is_valid") is False
+
+            req_periods: Optional[int] = sum(req_periods_by_sec.get(sid, 0) for sid in scope_ids) if scope_ids else None
+            if tt is not None:
+                sched_periods: Optional[int] = sum(e.duration for e in tt.entries)
+            elif is_failed:
+                sched_periods = 0
+            elif val_data.get("total_slots_scheduled") is not None:
+                sched_periods = int(val_data["total_slots_scheduled"])
+            else:
+                sched_periods = None
+
+            if sched_periods is not None and req_periods is not None and req_periods > 0:
+                comp_pct: Optional[int] = min(100, round((sched_periods / req_periods) * 100))
+            elif is_failed:
+                comp_pct = 0
+            else:
+                comp_pct = None
+
+            if is_failed:
+                row_status = "Failed"
+            elif tt is not None and tt.is_published:
+                row_status = "Confirmed"
+            elif tt is not None and scope_ids and all(sid in active_confirmed_section_ids for sid in scope_ids):
+                row_status = "Superseded"
+            else:
+                row_status = "Draft"
+
+            recent_generations.append(
+                RecentGenerationItem(
+                    run_id=r.id,
+                    timetable_id=tt.id if tt else None,
+                    timetable_name=_format_tt_name(scope_ids),
+                    generation_mode=gen_mode,
+                    scheduled_periods=sched_periods,
+                    required_periods=req_periods,
+                    completion_percent=comp_pct,
+                    status=row_status,
+                    is_partial=is_partial,
+                    generated_at=r.created_at,
+                    primary_section_id=scope_ids[0] if scope_ids else None,
+                )
+            )
+
+        return DashboardSummaryResponse(
+            academic_term=resolved_term,
+            departments_count=len(departments),
+            sections_count=len(term_sections),
+            faculty_count=len(all_faculty),
+            confirmed_sections_count=confirmed_count,
+            pending_sections_count=pending_count,
+            confirmed_section_ids=sorted(active_confirmed_section_ids),
+            department_progress=dept_progress,
+            workload_buckets=workload_buckets,
+            average_workload=avg_workload,
+            approaching_limit_count=approaching_count,
+            within_limit_count=within_count,
+            exceeding_limit_count=exceeding_count,
+            total_faculty_evaluated=len(all_faculty),
+            recent_generations=recent_generations,
+        )
+
+    @classmethod
+    def get_timetable_review_summary(
+        cls, db: Session, timetable_id: str
+    ) -> TimetableReviewSummaryResponse:
+        """Returns section-wise period coverage, faculty counts, and replacement conflicts for a generated timetable."""
+        tt = db.query(TimetableModel).filter(TimetableModel.id == timetable_id).first()
+        if not tt:
+            raise ValueError(f"Timetable '{timetable_id}' not found")
+
+        run = tt.optimization_run
+        val_data = {}
+        if run and run.validation_report_json:
+            try:
+                val_data = json.loads(run.validation_report_json)
+            except Exception:
+                val_data = {}
+
+        try:
+            scope_ids = sorted(DatabaseAdapter.timetable_section_ids(tt))
+        except Exception:
+            scope_ids = sorted({e.assignment.section_id for e in tt.entries if e.assignment})
+
+        sections = db.query(SectionModel).filter(SectionModel.id.in_(scope_ids)).all() if scope_ids else []
+        sec_by_id = {s.id: s for s in sections}
+
+        # Required periods per section
+        asgs = db.query(CourseAssignmentModel).filter(CourseAssignmentModel.section_id.in_(scope_ids)).all() if scope_ids else []
+        req_by_sec: Dict[str, int] = {}
+        for a in asgs:
+            req_by_sec[a.section_id] = req_by_sec.get(a.section_id, 0) + a.weekly_periods
+
+        # Scheduled periods & unique faculty per section from this timetable's entries
+        sched_by_sec: Dict[str, int] = {}
+        fac_by_sec: Dict[str, set] = {}
+        for e in tt.entries:
+            sid = e.assignment.section_id if e.assignment else None
+            if not sid:
+                continue
+            sched_by_sec[sid] = sched_by_sec.get(sid, 0) + e.duration
+            for fid in cls._entry_faculty_ids(e):
+                fac_by_sec.setdefault(sid, set()).add(fid)
+
+        # Check active confirmed timetables in the same term for replacement conflicts
+        confirmed_owner_by_sec: Dict[str, str] = {}
+        published_in_term = (
+            db.query(TimetableModel)
+            .filter(
+                TimetableModel.is_published == True,
+                TimetableModel.academic_term == tt.academic_term,
+                TimetableModel.id != tt.id,
+            )
+            .all()
+        )
+        for pub_tt in published_in_term:
+            try:
+                covered = DatabaseAdapter.timetable_section_ids(pub_tt)
+            except Exception:
+                covered = {e.assignment.section_id for e in pub_tt.entries if e.assignment}
+            for sid in covered:
+                if sid in scope_ids:
+                    confirmed_owner_by_sec[sid] = pub_tt.id
+
+        conflicts = [
+            ConflictingConfirmedSectionItem(
+                section_id=sid,
+                section_name=sec_by_id[sid].name if sid in sec_by_id else sid,
+                existing_timetable_id=pub_id,
+            )
+            for sid, pub_id in sorted(confirmed_owner_by_sec.items())
+        ]
+
+        section_items: List[SectionReviewItem] = []
+        total_sched = 0
+        total_req = 0
+        for sid in scope_ids:
+            s_obj = sec_by_id.get(sid)
+            sched_p = sched_by_sec.get(sid, 0)
+            req_p = req_by_sec.get(sid, 0)
+            total_sched += sched_p
+            total_req += req_p
+            section_items.append(
+                SectionReviewItem(
+                    section_id=sid,
+                    section_name=s_obj.name if s_obj else sid,
+                    scheduled_periods=sched_p,
+                    required_periods=req_p,
+                    assigned_faculty_count=len(fac_by_sec.get(sid, set())),
+                    is_complete=(req_p > 0 and sched_p >= req_p),
+                    has_existing_confirmed=(sid in confirmed_owner_by_sec),
+                )
+            )
+
+        return TimetableReviewSummaryResponse(
+            timetable_id=tt.id,
+            run_id=tt.run_id,
+            academic_term=tt.academic_term,
+            is_published=tt.is_published,
+            solver_status=run.status if run else "UNKNOWN",
+            solve_time_seconds=run.solve_time_seconds if run else 0.0,
+            is_partial=bool(val_data.get("is_partial", False)),
+            total_scheduled_periods=total_sched,
+            total_required_periods=total_req,
+            unscheduled_periods=max(0, total_req - total_sched),
+            hard_violations_count=int(val_data.get("hard_violations_count") or 0),
+            conflicting_confirmed_sections=conflicts,
+            sections=section_items,
         )
 

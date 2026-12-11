@@ -6,6 +6,8 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 from backend.database import get_db
 from backend.schemas import (
+    AcademicTermSettingsRead,
+    AcademicTermSettingsUpdate,
     AcademicYearCreate,
     AcademicYearRead,
     AcademicYearUpdate,
@@ -46,6 +48,7 @@ from backend.schemas import (
     SubjectUpdate,
 )
 from backend.services.academic_service import AcademicService
+from backend.services.academic_settings_service import AcademicSettingsService
 from backend.services.curriculum_service import CurriculumService
 
 router = APIRouter(prefix="/academic", tags=["Academic Data Setup"])
@@ -320,3 +323,21 @@ def remove_curriculum_subject(curriculum_id: str, item_id: str, db: Session = De
 @router.post("/curricula/{curriculum_id}/apply", response_model=CurriculumApplyResponse)
 def apply_curriculum(curriculum_id: str, req: CurriculumApplyRequest, db: Session = Depends(get_db)):
     return CurriculumService.apply_curriculum(db, curriculum_id, req)
+
+
+# --- Term-Level Academic Settings ---
+@router.get("/term-settings", response_model=AcademicTermSettingsRead)
+def get_term_settings(
+    academic_term: str = Query(..., description="Academic term identifier, e.g. '2026-2027 ODD'"),
+    db: Session = Depends(get_db),
+):
+    return AcademicSettingsService.get_settings(db, academic_term)
+
+
+@router.put("/term-settings", response_model=AcademicTermSettingsRead)
+def update_term_settings(
+    payload: AcademicTermSettingsUpdate,
+    academic_term: str = Query(..., description="Academic term identifier, e.g. '2026-2027 ODD'"),
+    db: Session = Depends(get_db),
+):
+    return AcademicSettingsService.upsert_settings(db, academic_term, payload)

@@ -569,3 +569,128 @@ class ManualEditResponse(BaseModel):
     conflict_details: Optional[List[str]] = None
 
 
+# --- Term-Level Academic Settings ---
+class PeriodTimingSlot(BaseModel):
+    kind: str  # "TEACHING" | "LUNCH"
+    period_number: Optional[int] = None
+    grid_index: int
+    label: str
+    start_time: str
+    end_time: str
+
+
+class AcademicTermSettingsUpdate(BaseModel):
+    working_days: List[int]
+    teaching_periods_per_day: int = Field(ge=1, le=12)
+    period_duration_minutes: int = Field(ge=15, le=120)
+    college_start_time: str
+    college_end_time: str
+    lunch_after_period: int = Field(ge=0, le=12)
+    lunch_duration_minutes: int = Field(ge=0, le=180)
+    reserved_activity_periods: int = Field(ge=0)
+
+
+class AcademicTermSettingsRead(BaseModel):
+    academic_term: str
+    working_days: List[int]
+    teaching_periods_per_day: int
+    period_duration_minutes: int
+    college_start_time: str
+    college_end_time: str
+    lunch_after_period: int
+    lunch_duration_minutes: int
+    reserved_activity_periods: int
+    total_weekly_periods: int
+    available_academic_periods: int
+    required_minutes: int
+    available_operating_minutes: int
+    remaining_operating_minutes: int
+    schedule_slots: List[PeriodTimingSlot]
+    time_grid: TimeGridSchema
+    has_confirmed_timetables: bool
+    source: str  # "persisted" | "confirmed_timetable" | "default"
+    timings_persisted: bool
+    updated_at: Optional[datetime] = None
+
+
+# --- Consolidated Dashboard Summary ---
+class DepartmentProgressItem(BaseModel):
+    department_id: str
+    code: str
+    name: str
+    confirmed_sections: int
+    total_sections: int
+    progress_percent: int
+
+
+class WorkloadBucketItem(BaseModel):
+    label: str
+    count: int
+
+
+class RecentGenerationItem(BaseModel):
+    run_id: str
+    timetable_id: Optional[str] = None
+    timetable_name: str
+    generation_mode: str  # "Sequential" | "Combined" | "Unavailable"
+    scheduled_periods: Optional[int] = None
+    required_periods: Optional[int] = None
+    completion_percent: Optional[int] = None
+    status: str  # "Confirmed" | "Draft" | "Superseded" | "Failed"
+    is_partial: bool = False
+    generated_at: datetime
+    primary_section_id: Optional[str] = None
+
+
+class DashboardSummaryResponse(BaseModel):
+    academic_term: Optional[str] = None
+    departments_count: int
+    sections_count: int
+    faculty_count: int
+    confirmed_sections_count: int
+    pending_sections_count: int
+    confirmed_section_ids: List[str] = []
+    department_progress: List[DepartmentProgressItem]
+    workload_buckets: List[WorkloadBucketItem]
+    average_workload: float
+    approaching_limit_count: int
+    within_limit_count: int
+    exceeding_limit_count: int
+    total_faculty_evaluated: int
+    recent_generations: List[RecentGenerationItem]
+
+
+class ConflictingConfirmedSectionItem(BaseModel):
+    section_id: str
+    section_name: str
+    existing_timetable_id: str
+
+
+class SectionReviewItem(BaseModel):
+    section_id: str
+    section_name: str
+    scheduled_periods: int
+    required_periods: int
+    assigned_faculty_count: int
+    is_complete: bool
+    has_existing_confirmed: bool
+
+
+class TimetableReviewSummaryResponse(BaseModel):
+    timetable_id: str
+    run_id: str
+    academic_term: str
+    is_published: bool
+    solver_status: str
+    solve_time_seconds: float
+    is_partial: bool
+    total_scheduled_periods: int
+    total_required_periods: int
+    unscheduled_periods: int
+    hard_violations_count: int
+    conflicting_confirmed_sections: List[ConflictingConfirmedSectionItem]
+    sections: List[SectionReviewItem]
+
+
+
+

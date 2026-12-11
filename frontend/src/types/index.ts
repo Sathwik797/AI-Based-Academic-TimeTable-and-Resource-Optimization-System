@@ -329,3 +329,116 @@ export interface BenchmarkComparisonResponse {
   penalty_reduction_percent?: number | null;
   components: BenchmarkComponentMetric[];
 }
+
+export interface PeriodTimingSlot {
+  kind: 'TEACHING' | 'LUNCH' | string;
+  period_number?: number | null;
+  grid_index: number;
+  label: string;
+  start_time: string;
+  end_time: string;
+}
+
+export interface AcademicTermSettingsUpdate {
+  working_days: number[];
+  teaching_periods_per_day: number;
+  period_duration_minutes: number;
+  college_start_time: string;
+  college_end_time: string;
+  lunch_after_period: number;
+  lunch_duration_minutes: number;
+  reserved_activity_periods: number;
+}
+
+export interface AcademicTermSettings extends AcademicTermSettingsUpdate {
+  academic_term: string;
+  total_weekly_periods: number;
+  available_academic_periods: number;
+  required_minutes: number;
+  available_operating_minutes: number;
+  remaining_operating_minutes: number;
+  schedule_slots: PeriodTimingSlot[];
+  time_grid: TimeGridConfig;
+  has_confirmed_timetables: boolean;
+  source: 'persisted' | 'confirmed_timetable' | 'default' | string;
+  timings_persisted: boolean;
+  updated_at?: string | null;
+}
+
+export interface DepartmentProgressItem {
+  department_id: string;
+  code: string;
+  name: string;
+  confirmed_sections: number;
+  total_sections: number;
+  progress_percent: number;
+}
+
+export interface WorkloadBucketItem {
+  label: string;
+  count: number;
+}
+
+export interface RecentGenerationItem {
+  run_id: string;
+  timetable_id?: string | null;
+  timetable_name: string;
+  generation_mode: 'Sequential' | 'Combined' | 'Unavailable' | string;
+  scheduled_periods?: number | null;
+  required_periods?: number | null;
+  completion_percent?: number | null;
+  status: 'Confirmed' | 'Draft' | 'Superseded' | 'Failed' | string;
+  is_partial: boolean;
+  generated_at: string;
+  primary_section_id?: string | null;
+}
+
+export interface DashboardSummaryResponse {
+  academic_term?: string | null;
+  departments_count: number;
+  sections_count: number;
+  faculty_count: number;
+  confirmed_sections_count: number;
+  pending_sections_count: number;
+  confirmed_section_ids?: string[];
+  department_progress: DepartmentProgressItem[];
+  workload_buckets: WorkloadBucketItem[];
+  average_workload: number;
+  approaching_limit_count: number;
+  within_limit_count: number;
+  exceeding_limit_count: number;
+  total_faculty_evaluated: number;
+  recent_generations: RecentGenerationItem[];
+}
+
+export interface ConflictingConfirmedSectionItem {
+  section_id: string;
+  section_name: string;
+  existing_timetable_id: string;
+}
+
+export interface SectionReviewItem {
+  section_id: string;
+  section_name: string;
+  scheduled_periods: number;
+  required_periods: number;
+  assigned_faculty_count: number;
+  is_complete: boolean;
+  has_existing_confirmed: boolean;
+}
+
+export interface TimetableReviewSummaryResponse {
+  timetable_id: string;
+  run_id: string;
+  academic_term: string;
+  is_published: boolean;
+  solver_status: string;
+  solve_time_seconds: number;
+  is_partial: boolean;
+  total_scheduled_periods: number;
+  total_required_periods: number;
+  unscheduled_periods: number;
+  hard_violations_count: number;
+  conflicting_confirmed_sections: ConflictingConfirmedSectionItem[];
+  sections: SectionReviewItem[];
+}

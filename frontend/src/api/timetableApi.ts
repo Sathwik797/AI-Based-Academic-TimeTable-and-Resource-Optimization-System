@@ -2,9 +2,11 @@ import { apiClient } from './client';
 import {
   BenchmarkComparisonResponse,
   DashboardAnalyticsResponse,
+  DashboardSummaryResponse,
   GenerationRequest,
   GenerationResponse,
   OptimizationRun,
+  TimetableReviewSummaryResponse,
   TimetableViewResponse,
   ManualEditResponse,
 } from '../types';
@@ -29,6 +31,13 @@ export const timetableApi = {
     return res.data;
   },
 
+  getDashboardSummary: async (academicTerm?: string): Promise<DashboardSummaryResponse> => {
+    const res = await apiClient.get<DashboardSummaryResponse>('/timetable/dashboard/summary', {
+      params: academicTerm ? { academic_term: academicTerm } : undefined,
+    });
+    return res.data;
+  },
+
   getBenchmark: async (academicTerm?: string, randomSeed = 42): Promise<BenchmarkComparisonResponse> => {
     const res = await apiClient.get<BenchmarkComparisonResponse>('/timetable/benchmark', {
       params: {
@@ -39,10 +48,24 @@ export const timetableApi = {
     return res.data;
   },
 
-  getSectionTimetable: async (sectionId: string, academicTerm?: string): Promise<TimetableViewResponse> => {
+  getSectionTimetable: async (
+    sectionId: string,
+    academicTerm?: string,
+    timetableId?: string
+  ): Promise<TimetableViewResponse> => {
     const res = await apiClient.get<TimetableViewResponse>(`/timetable/section/${sectionId}`, {
-      params: academicTerm ? { academic_term: academicTerm } : undefined,
+      params: {
+        ...(academicTerm ? { academic_term: academicTerm } : {}),
+        ...(timetableId ? { timetable_id: timetableId } : {}),
+      },
     });
+    return res.data;
+  },
+
+  getTimetableReviewSummary: async (timetableId: string): Promise<TimetableReviewSummaryResponse> => {
+    const res = await apiClient.get<TimetableReviewSummaryResponse>(
+      `/timetable/${encodeURIComponent(timetableId)}/review-summary`
+    );
     return res.data;
   },
 

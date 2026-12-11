@@ -8,15 +8,15 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
   const getBadgeStyle = () => {
     switch (status.toUpperCase()) {
       case 'OPTIMAL':
-        return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+        return 'bg-[#10B981]/10 text-[#047857] border-[#10B981]/30';
       case 'FEASIBLE':
-        return 'bg-blue-100 text-blue-800 border-blue-300';
+        return 'bg-[#4F46E5]/10 text-[#4338CA] border-[#4F46E5]/30';
       case 'INFEASIBLE':
-        return 'bg-rose-100 text-rose-800 border-rose-300';
+        return 'bg-[#EF4444]/10 text-[#B91C1C] border-[#EF4444]/30';
       case 'MODEL_INVALID':
-        return 'bg-amber-100 text-amber-800 border-amber-300';
+        return 'bg-[#F59E0B]/10 text-[#B45309] border-[#F59E0B]/30';
       default:
-        return 'bg-slate-100 text-slate-800 border-slate-300';
+        return 'bg-slate-100 text-[#64748B] border-slate-200';
     }
   };
 
@@ -28,4 +28,3 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
     </span>
   );
 };
-

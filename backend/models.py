@@ -336,3 +336,20 @@ class UserModel(Base):
 
     faculty = relationship("FacultyModel")
 
+
+class AcademicTermSettingsModel(Base):
+    """Term-level academic calendar, timing, and capacity settings."""
+    __tablename__ = "academic_term_settings"
+
+    academic_term = Column(String(32), primary_key=True)
+    working_days_json = Column(Text, default="[0, 1, 2, 3, 4, 5]", nullable=False)
+    teaching_periods_per_day = Column(Integer, default=6, nullable=False)
+    period_duration_minutes = Column(Integer, default=50, nullable=False)
+    college_start_time = Column(String(8), default="09:50", nullable=False)
+    college_end_time = Column(String(8), default="15:40", nullable=False)
+    lunch_after_period = Column(Integer, default=3, nullable=False)
+    lunch_duration_minutes = Column(Integer, default=50, nullable=False)
+    reserved_activity_periods = Column(Integer, default=6, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+

@@ -474,22 +474,27 @@ class CurriculumService:
         if not sec:
             raise HTTPException(status_code=404, detail=f"Section '{section_id}' not found.")
 
-        days = [0, 1, 2, 3, 4]
-        periods_per_day = 7
-        break_periods: Set[int] = {3}
-        cfg = (
-            db.query(ConstraintConfigurationModel).filter(ConstraintConfigurationModel.id == config_id).first()
-            if config_id
-            else db.query(ConstraintConfigurationModel).first()
-        )
-        if cfg:
-            try:
-                tg = json.loads(cfg.time_grid_json)
-                days = tg.get("days", days)
-                periods_per_day = int(tg.get("periods_per_day", periods_per_day))
-                break_periods = set(tg.get("break_periods", [3]))
-            except Exception:
-                pass
+        from backend.services.academic_settings_service import AcademicSettingsService
+
+        term_name = sec.academic_year.academic_term if sec.academic_year else None
+        eff_days, eff_ppd, eff_breaks = AcademicSettingsService.get_effective_time_grid(db, term_name)
+        days = eff_days
+        periods_per_day = eff_ppd
+        break_periods: Set[int] = set(eff_breaks)
+        if config_id:
+            cfg = (
+                db.query(ConstraintConfigurationModel)
+                .filter(ConstraintConfigurationModel.id == config_id)
+                .first()
+            )
+            if cfg:
+                try:
+                    tg = json.loads(cfg.time_grid_json)
+                    days = tg.get("days", days)
+                    periods_per_day = int(tg.get("periods_per_day", periods_per_day))
+                    break_periods = set(tg.get("break_periods", eff_breaks))
+                except Exception:
+                    pass
 
         teachable_per_day = periods_per_day - len(break_periods)
         teachable_capacity = len(days) * teachable_per_day
