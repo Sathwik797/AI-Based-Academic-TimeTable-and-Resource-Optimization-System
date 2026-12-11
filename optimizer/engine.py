@@ -81,6 +81,7 @@ class TimetableOptimizer:
         batches: Optional[List[Batch]] = None,
         external_lab_blocks: Optional[Dict[str, Set[Tuple[int, int]]]] = None,
         allocate_lab_rooms: bool = True,
+        external_faculty_blocks: Optional[Dict[str, Set[Tuple[int, int]]]] = None,
     ):
         self.time_config = time_config
         self.departments = departments
@@ -95,6 +96,7 @@ class TimetableOptimizer:
         self.weights = weights
         self.external_lab_blocks = external_lab_blocks or {}
         self.allocate_lab_rooms = allocate_lab_rooms
+        self.external_faculty_blocks = external_faculty_blocks or {}
 
         self.preprocessor = DataPreprocessor(
             time_config=self.time_config,
@@ -107,6 +109,7 @@ class TimetableOptimizer:
             batches=self.batches,
             faculty=self.faculty,
             external_lab_blocks=self.external_lab_blocks,
+            external_faculty_blocks=self.external_faculty_blocks,
             allocate_lab_rooms=self.allocate_lab_rooms,
         )
 
@@ -309,6 +312,7 @@ class TimetableOptimizer:
             faculty_eligibility={k: v.eligible_subject_ids for k, v in self.faculty_eligibility.items()},
             faculty=self.faculty,
             external_lab_blocks=self.external_lab_blocks,
+            external_faculty_blocks=self.external_faculty_blocks,
             allocate_lab_rooms=self.allocate_lab_rooms,
         )
         validation_report = validator.validate(schedule, allow_partial=allow_partial)

@@ -6,6 +6,9 @@ from collections import defaultdict
 from typing import Any, Dict, List, Optional, Type, TypeVar
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
+from backend.transaction import serialized_write_transaction
+from optimizer.models import Faculty, TimeGridConfig
+from optimizer.workload import occupied_load, workload_limits
 from backend.models import (
     AcademicYearModel,
     ClassroomModel,
@@ -291,10 +294,10 @@ class AcademicService:
     def _validate_workload_fields(max_daily: Optional[int], max_weekly: Optional[int], min_free: Optional[int]) -> None:
         if max_daily is not None and max_daily < 0:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="max_daily_periods must be >= 0.")
-        if max_weekly is not None and max_weekly < 0:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="max_weekly_periods must be >= 0.")
-        if min_free is not None and min_free < 0:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="min_daily_free_periods must be >= 0.")
+        if max_weekly is not None and not 24 <= max_weekly <= 30:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="max_weekly_periods must be between 24 and 30 (null uses 30).")
+        if min_free is not None and min_free < 1:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="min_daily_free_periods must be >= 1.")
         if max_daily is not None and max_weekly is not None and max_weekly < max_daily:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -317,6 +320,11 @@ class AcademicService:
 
     @staticmethod
     def update_faculty(db: Session, fac_id: str, updates: dict) -> FacultyModel:
+        with serialized_write_transaction(db):
+            return AcademicService._update_faculty(db, fac_id, updates)
+
+    @staticmethod
+    def _update_faculty(db: Session, fac_id: str, updates: dict) -> FacultyModel:
         model = AcademicService._get_or_404(db, FacultyModel, fac_id, "Faculty")
         if "department_id" in updates:
             AcademicService._get_or_404(db, DepartmentModel, updates["department_id"], "Department")
@@ -327,40 +335,28 @@ class AcademicService:
         new_daily = updates.get("max_daily_periods", model.max_daily_periods)
         new_weekly = updates.get("max_weekly_periods", model.max_weekly_periods)
         new_free = updates.get("min_daily_free_periods", model.min_daily_free_periods)
+        if new_free is None:
+            raise HTTPException(400, "min_daily_free_periods must be >= 1.")
         AcademicService._validate_workload_fields(new_daily, new_weekly, new_free)
 
-        # Protect active published timetables from silent workload invalidation
-        published_tts = db.query(TimetableModel).filter(TimetableModel.is_published == True).all()
-        for tt in published_tts:
-            entries = (
-                db.query(TimetableEntryModel)
-                .join(CourseAssignmentModel, TimetableEntryModel.assignment_id == CourseAssignmentModel.id)
-                .filter(
-                    TimetableEntryModel.timetable_id == tt.id,
-                    (TimetableEntryModel.faculty_id == fac_id)
-                    | ((TimetableEntryModel.faculty_id.is_(None)) & (CourseAssignmentModel.faculty_id == fac_id)),
-                )
-                .all()
-            )
-            if entries:
-                weekly_load = sum(e.duration for e in entries)
-                if new_weekly is not None and weekly_load > new_weekly:
-                    raise HTTPException(
-                        status_code=status.HTTP_409_CONFLICT,
-                        detail=f"Published timetable '{tt.id}' already assigns {weekly_load} weekly periods to {model.name} (> {new_weekly}).",
-                    )
-                daily_loads: Dict[int, int] = defaultdict(int)
-                for e in entries:
-                    daily_loads[e.day] += e.duration
-                if new_daily is not None and any(d_load > new_daily for d_load in daily_loads.values()):
-                    raise HTTPException(
-                        status_code=status.HTTP_409_CONFLICT,
-                        detail=f"Published timetable '{tt.id}' exceeds new max_daily_periods={new_daily} for {model.name}.",
-                    )
+        # Validate all confirmed teaching in each term together, never per timetable.
+        from backend.adapter import DatabaseAdapter
+        published = db.query(TimetableModel).filter(TimetableModel.is_published == True).all()
+        by_term = {}
+        for tt in published:
+            by_term.setdefault(tt.academic_term, tt)
+        proposed = Faculty(fac_id, model.name, model.department_id, new_daily, new_weekly, new_free)
+        for term, tt in by_term.items():
+            grid_data = json.loads(tt.optimization_run.config.time_grid_json)
+            grid = TimeGridConfig(grid_data["days"], grid_data["periods_per_day"], set(grid_data["break_periods"]))
+            external, _ = DatabaseAdapter.load_external_commitments(db, term, time_config=grid)
+            weekly, daily = occupied_load(external.get(fac_id, set()))
+            week_cap, day_caps = workload_limits(proposed, grid)
+            if weekly > week_cap or any(daily.get(d, 0) > cap for d, cap in day_caps.items()):
+                raise HTTPException(409, f"Confirmed cumulative workload for faculty {fac_id} in term {term} violates the proposed limits.")
 
         AcademicService._apply_updates(model, updates)
-        db.commit()
-        db.refresh(model)
+        db.flush()
         return model
 
     @staticmethod

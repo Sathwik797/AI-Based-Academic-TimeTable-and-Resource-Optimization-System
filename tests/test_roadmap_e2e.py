@@ -236,7 +236,8 @@ def test_cp_curriculum_safeguards_and_overrides(isolated_client):
     )
     assert dry_ok.status_code == 200
     prev_data = dry_ok.json()
-    assert prev_data["created_count"] == 3  # 1 theory + 2 batch practicals
+    assert prev_data["created_count"] == 0  # Dry-run never creates database records.
+    assert len(prev_data["sections"][0]["to_create"]) == 3  # 1 theory + 2 batch practicals
 
     # Stale preview protection: wrong expected_curriculum_revision -> 409
     stale = client.post(
@@ -265,10 +266,10 @@ def test_cp_curriculum_safeguards_and_overrides(isolated_client):
 
     # Archive instead of delete when applied
     del_res = client.delete(f"/api/v1/academic/curricula/{cur_id}")
-    assert del_res.status_code == 409
-    arch_res = client.post(f"/api/v1/academic/curricula/{cur_id}/archive")
-    assert arch_res.status_code == 200
-    assert arch_res.json()["is_active"] is False
+    assert del_res.status_code == 200
+    assert del_res.json() == {"action": "archived", "id": cur_id}
+    curricula = client.get("/api/v1/academic/curricula", params={"include_archived": True}).json()
+    assert next(c for c in curricula if c["id"] == cur_id)["is_active"] is False
 
     # Section period summary check
     sum_res = client.get("/api/v1/academic/sections/SEC_A/period-summary")

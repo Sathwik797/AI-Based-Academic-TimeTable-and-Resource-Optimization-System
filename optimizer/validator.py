@@ -2,6 +2,7 @@
 Extracts solver results into structured Timetable entries and provides
 an independent, ground-truth verification engine that checks H1 to H13.
 """
+from optimizer.workload import occupied_load, workload_limits
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Set, Tuple
 from optimizer.models import (
@@ -62,6 +63,7 @@ class TimetableValidator:
         faculty: Optional[List[Faculty]] = None,
         external_lab_blocks: Optional[Dict[str, Set[Tuple[int, int]]]] = None,
         allocate_lab_rooms: bool = True,
+        external_faculty_blocks: Optional[Dict[str, Set[Tuple[int, int]]]] = None,
     ):
         self.time_config = time_config
         self.sessions = {s.id: s for s in sessions}
@@ -73,6 +75,7 @@ class TimetableValidator:
         self.faculty_map: Dict[str, Faculty] = {f.id: f for f in (faculty or [])}
         self.external_lab_blocks = external_lab_blocks or {}
         self.allocate_lab_rooms = allocate_lab_rooms
+        self.external_faculty_blocks = external_faculty_blocks or {}
 
     def validate(self, schedule: List[ScheduledSlot], allow_partial: bool = False) -> ValidationReport:
         violations = []
@@ -203,7 +206,7 @@ class TimetableValidator:
         # 5. Check Faculty Availability (H4)
         for slot in schedule:
             for fac_id in _slot_faculty_ids(slot):
-                unavail = self.faculty_availability.get(fac_id, set())
+                unavail = self.faculty_availability.get(fac_id, set()) | self.external_faculty_blocks.get(fac_id, set())
                 for p in slot.periods:
                     if (slot.day, p) in unavail:
                         violations.append(
@@ -290,41 +293,31 @@ class TimetableValidator:
                 lab_utilization[slot.lab_id] += slot.duration
 
         faculty_workload: Dict[str, int] = {}
-        faculty_day_periods: Dict[Tuple[str, int], Set[int]] = {}
+        faculty_day_loads: Dict[str, Dict[int, int]] = {}
+        for fac_id, blocks in self.external_faculty_blocks.items():
+            faculty_workload[fac_id], faculty_day_loads[fac_id] = occupied_load(blocks)
         for slot in schedule:
-            for fac_id in _slot_faculty_ids(slot):
+            for fac_id in set(_slot_faculty_ids(slot)):
                 faculty_workload[fac_id] = faculty_workload.get(fac_id, 0) + slot.duration
-                for p in slot.periods:
-                    faculty_day_periods.setdefault((fac_id, slot.day), set()).add(p)
+                daily = faculty_day_loads.setdefault(fac_id, {})
+                daily[slot.day] = daily.get(slot.day, 0) + slot.duration
 
-        non_break_periods = [
-            p for p in range(self.time_config.periods_per_day)
-            if p not in self.time_config.break_periods
-        ]
-        for fac_id, fac_obj in self.faculty_map.items():
+        for fac_id, fac in self.faculty_map.items():
+            weekly_cap, daily_caps = workload_limits(
+                fac, self.time_config, self.faculty_availability.get(fac_id, set())
+            )
             weekly_load = faculty_workload.get(fac_id, 0)
-            if fac_obj.max_weekly_periods is not None and weekly_load > fac_obj.max_weekly_periods:
+            if weekly_load > weekly_cap:
                 violations.append(
-                    f"[H-WORKLOAD-WEEK] Faculty {fac_id} weekly load {weekly_load} exceeds max_weekly_periods {fac_obj.max_weekly_periods}."
+                    f"[H-WORKLOAD-WEEK] Faculty {fac_id} cumulative weekly load {weekly_load} exceeds {weekly_cap}."
                 )
-            unavail = self.faculty_availability.get(fac_id, set())
-            for d in self.time_config.days:
-                taught_periods = faculty_day_periods.get((fac_id, d), set())
-                # Exclude break periods (breaks never count as teaching periods)
-                day_load = sum(1 for p in taught_periods if p not in self.time_config.break_periods)
-                if fac_obj.max_daily_periods is not None and day_load > fac_obj.max_daily_periods:
+            for day, capacity in daily_caps.items():
+                day_load = faculty_day_loads.get(fac_id, {}).get(day, 0)
+                if day_load > capacity:
                     violations.append(
-                        f"[H-WORKLOAD-DAY] Faculty {fac_id} day {d} load {day_load} exceeds max_daily_periods {fac_obj.max_daily_periods}."
+                        f"[H-WORKLOAD-DAY][H-FREE-PERIOD] Faculty {fac_id} cumulative day {day} load {day_load} exceeds {capacity}; "
+                        "daily cap and at least one free teaching period (excluding lunch) are required."
                     )
-                if fac_obj.min_daily_free_periods > 0 and day_load > 0:
-                    genuine_free = sum(
-                        1 for p in non_break_periods
-                        if p not in taught_periods and (d, p) not in unavail
-                    )
-                    if genuine_free < fac_obj.min_daily_free_periods:
-                        violations.append(
-                            f"[H-FREE-PERIOD] Faculty {fac_id} on day {d} has {genuine_free} free teaching periods (< required {fac_obj.min_daily_free_periods})."
-                        )
 
         return ValidationReport(
             is_valid=(len(violations) == 0),

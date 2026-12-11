@@ -49,11 +49,11 @@ def test_faculty_crud_and_workload_validation(p1_client):
     # Valid workload update
     upd = p1_client.put(
         "/api/v1/academic/faculty/FAC_P1_TEST",
-        json={"max_daily_periods": 4, "max_weekly_periods": 20, "min_daily_free_periods": 1},
+        json={"max_daily_periods": 4, "max_weekly_periods": 24, "min_daily_free_periods": 1},
     )
     assert upd.status_code == 200
     assert upd.json()["max_daily_periods"] == 4
-    assert upd.json()["max_weekly_periods"] == 20
+    assert upd.json()["max_weekly_periods"] == 24
 
     # Delete unreferenced faculty
     del_resp = p1_client.delete("/api/v1/academic/faculty/FAC_P1_TEST")
@@ -140,8 +140,8 @@ def test_course_assignment_duplicate_guard_update_delete_and_published_lock(p1_c
     assert gen.status_code == 200
     assert gen.json()["status"] in ("OPTIMAL", "FEASIBLE")
 
-    # Lowering FAC_GRACE weekly cap below 16 (4 sections * 4 periods) must return 409
-    cap_fail = p1_client.put("/api/v1/academic/faculty/FAC_GRACE", json={"max_weekly_periods": 4})
+    # A valid configuration that prohibits existing daily teaching must return 409
+    cap_fail = p1_client.put("/api/v1/academic/faculty/FAC_GRACE", json={"max_daily_periods": 0})
     assert cap_fail.status_code == 409
 
     # Deleting an assignment referenced by published timetable must return 409

@@ -6,6 +6,7 @@ import json
 from typing import Dict, List, Optional
 from sqlalchemy.orm import Session, joinedload
 from backend.adapter import DatabaseAdapter
+from backend.transaction import serialized_write_transaction
 from backend.models import (
     AcademicYearModel,
     ClassroomModel,
@@ -272,30 +273,12 @@ class TimetableService:
         )
 
     @classmethod
-    def edit_timetable_entry(
-        cls,
-        db: Session,
-        entry_id: str,
-        update: TimetableEntryUpdate,
-    ) -> ManualEditResponse:
-        """
-        Moves/reassigns a timetable entry.
-        Strict Revalidation:
-        1. Copies current timetable entries into test ScheduledSlot objects with the proposed edit.
-        2. Evaluates the independent TimetableValidator across the entire timetable.
-        3. If any hard constraint fails, rejects the change with HTTP 409 Conflict.
-        4. If 100% conflict-free, commits the modification to the database.
-        """
-        target_entry = db.query(TimetableEntryModel).filter(TimetableEntryModel.id == entry_id).first()
-        if not target_entry:
-            return ManualEditResponse(success=False, message=f"Entry {entry_id} not found")
-
+    def validate_persisted_timetable(cls, db, tt, entry_id=None, update=None, replace_existing_scope=False):
+        """Reconstruct and independently validate against current confirmed commitments."""
         all_entries = db.query(TimetableEntryModel).filter(
-            TimetableEntryModel.timetable_id == target_entry.timetable_id
+            TimetableEntryModel.timetable_id == tt.id
         ).all()
-
         # Load the actual TimeGridConfig, academic_term, and external cross-branch commitments
-        tt = target_entry.timetable
         config_id = tt.optimization_run.config_id if (tt and tt.optimization_run) else None
         academic_term = tt.academic_term if tt else None
         allocate_lab_rooms = (
@@ -311,6 +294,7 @@ class TimetableService:
             include_external_commitments=True,
             exclude_timetable_id=tt.id if tt else None,
             section_ids=[tt.section_id] if (tt and tt.section_id) else None,
+            replace_existing_scope=replace_existing_scope,
         )
 
         # Build hypothetical schedule preserving persisted session_id & co-teaching faculty
@@ -322,9 +306,9 @@ class TimetableService:
             asg_counter[asg.id] = asg_counter.get(asg.id, 0) + 1
             sess_idx = asg_counter[asg.id]
 
-            day = update.day if e.id == entry_id else e.day
-            start_p = update.start_period if e.id == entry_id else e.start_period
-            lab_id = update.laboratory_id if (e.id == entry_id and update.laboratory_id is not None) else e.laboratory_id
+            day = update.day if update is not None and e.id == entry_id else e.day
+            start_p = update.start_period if update is not None and e.id == entry_id else e.start_period
+            lab_id = update.laboratory_id if (update is not None and e.id == entry_id and update.laboratory_id is not None) else e.laboratory_id
             fac_ids = tuple(cls._entry_faculty_ids(e))
             effective_fac_id = fac_ids[0] if fac_ids else None
 
@@ -359,6 +343,7 @@ class TimetableService:
             batches=inputs["batches"],
             faculty=inputs["faculty"],
             external_lab_blocks=inputs["external_lab_blocks"],
+            external_faculty_blocks=inputs["external_faculty_blocks"],
             allocate_lab_rooms=allocate_lab_rooms,
         )
         sessions = pre.generate_sessions()
@@ -373,6 +358,7 @@ class TimetableService:
             faculty_eligibility={k: v.eligible_subject_ids for k, v in inputs["faculty_eligibility"].items()},
             faculty=inputs["faculty"],
             external_lab_blocks=inputs["external_lab_blocks"],
+            external_faculty_blocks=inputs["external_faculty_blocks"],
             allocate_lab_rooms=allocate_lab_rooms,
         )
 
@@ -385,31 +371,33 @@ class TimetableService:
 
         report = validator.validate(proposed_slots, allow_partial=tt_is_partial)
 
-        if not report.is_valid:
-            # Reject change, keep DB untouched
-            return ManualEditResponse(
-                success=False,
-                message="Manual edit rejected: hard constraints violated.",
-                updated_entry=None,
-                conflict_details=report.violation_details,
+        return report, inputs["replaceable_timetable_ids"]
+
+    @classmethod
+    def edit_timetable_entry(cls, db, entry_id, update):
+        with serialized_write_transaction(db):
+            target_entry = db.query(TimetableEntryModel).filter(TimetableEntryModel.id == entry_id).first()
+            if not target_entry:
+                return ManualEditResponse(success=False, message=f"Entry {entry_id} not found")
+            report, _ = cls.validate_persisted_timetable(
+                db, target_entry.timetable, entry_id, update,
+                replace_existing_scope=not target_entry.timetable.is_published,
             )
-
-        # Success: commit the edit
-        target_entry.day = update.day
-        target_entry.start_period = update.start_period
-        if update.laboratory_id is not None:
-            target_entry.laboratory_id = update.laboratory_id
-
-        db.commit()
-        db.refresh(target_entry)
-
-        entry_dto = TimetableEntryRead.model_validate(target_entry)
-        return ManualEditResponse(
-            success=True,
-            message="Timetable entry successfully updated and revalidated.",
-            updated_entry=entry_dto,
-            conflict_details=[],
-        )
+            if not report.is_valid:
+                return ManualEditResponse(
+                    success=False, message="Manual edit rejected: hard constraints violated.",
+                    conflict_details=report.violation_details,
+                )
+            target_entry.day = update.day
+            target_entry.start_period = update.start_period
+            if update.laboratory_id is not None:
+                target_entry.laboratory_id = update.laboratory_id
+            db.flush()
+            result = ManualEditResponse(
+                success=True, message="Timetable entry successfully updated and revalidated.",
+                updated_entry=TimetableEntryRead.model_validate(target_entry), conflict_details=[],
+            )
+        return result
 
     @classmethod
     def get_latest_analytics(

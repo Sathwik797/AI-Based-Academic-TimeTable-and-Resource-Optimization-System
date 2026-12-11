@@ -31,6 +31,7 @@ class DataPreprocessor:
         faculty: Optional[List[Faculty]] = None,
         external_lab_blocks: Optional[Dict[str, Set[Tuple[int, int]]]] = None,
         allocate_lab_rooms: bool = True,
+        external_faculty_blocks: Optional[Dict[str, Set[Tuple[int, int]]]] = None,
     ):
         self.time_config = time_config
         self.sections = {s.id: s for s in sections}
@@ -43,6 +44,7 @@ class DataPreprocessor:
         self.faculty = {f.id: f for f in (faculty or [])}
         self.external_lab_blocks = external_lab_blocks or {}
         self.allocate_lab_rooms = allocate_lab_rooms
+        self.external_faculty_blocks = external_faculty_blocks or {}
 
     def get_eligible_faculty_ids(self, subject_id: str, pinned_faculty_id: Optional[str] = None) -> List[str]:
         """Returns eligible faculty IDs for a subject (or pinned faculty if legacy assignment)."""

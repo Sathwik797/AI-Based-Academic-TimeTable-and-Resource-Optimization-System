@@ -13,6 +13,7 @@ from optimizer.models import (
     TimeGridConfig,
 )
 from optimizer.preprocessor import DataPreprocessor
+from optimizer.workload import occupied_load, workload_limits
 
 
 class HardConstraintBuilder:
@@ -87,7 +88,7 @@ class HardConstraintBuilder:
                 self.w[s.id, fac_id] = w_var
 
                 unavail_obj = self.preprocessor.faculty_availability.get(fac_id)
-                unavail_set = unavail_obj.unavailable_slots if unavail_obj else set()
+                unavail_set = (unavail_obj.unavailable_slots if unavail_obj else set()) | self.preprocessor.external_faculty_blocks.get(fac_id, set())
 
                 for d in self.time_config.days:
                     for p in valid_starts:
@@ -257,50 +258,27 @@ class HardConstraintBuilder:
         2. Minimum free teaching periods per working day (genuine available non-break slots).
         3. Max weekly teaching periods (per faculty, if configured).
         """
-        non_break_periods = [
-            p for p in range(self.time_config.periods_per_day)
-            if p not in self.time_config.break_periods
-        ]
-
         sessions_by_fac = self._sessions_by_faculty()
         for fac_id in self.all_faculty_ids:
             fac_sessions = sessions_by_fac.get(fac_id, [])
-            if not fac_sessions:
-                continue
-            fac_obj = self.faculty_map.get(fac_id)
-            max_daily = fac_obj.max_daily_periods if fac_obj else None
-            max_weekly = fac_obj.max_weekly_periods if fac_obj else None
-            min_free = fac_obj.min_daily_free_periods if fac_obj else 1
-
-            unavail_obj = self.preprocessor.faculty_availability.get(fac_id)
-            unavail_set = unavail_obj.unavailable_slots if unavail_obj else set()
-
-            # Weekly workload cap
-            if max_weekly is not None:
-                weekly_terms = [s.duration * self.w[s.id, fac_id] for s in fac_sessions]
-                if weekly_terms:
-                    self.model.Add(sum(weekly_terms) <= max_weekly)
-
-            # Daily workload cap + minimum genuine free teaching period
-            for d in self.time_config.days:
-                day_load_terms = []
-                for s in fac_sessions:
-                    for p in range(self.time_config.periods_per_day):
-                        if (s.id, d, p, fac_id) in self.u:
-                            day_load_terms.append(s.duration * self.u[s.id, d, p, fac_id])
-
-                if not day_load_terms:
-                    continue
-
-                day_load_expr = sum(day_load_terms)
-
-                if max_daily is not None:
-                    self.model.Add(day_load_expr <= max_daily)
-
-                if min_free > 0:
-                    avail_non_break = sum(1 for p in non_break_periods if (d, p) not in unavail_set)
-                    max_allowed_for_free = max(0, avail_non_break - min_free)
-                    self.model.Add(day_load_expr <= max_allowed_for_free)
+            fac = self.faculty_map.get(fac_id) or Faculty(fac_id, fac_id, "")
+            unavailable = self.preprocessor.faculty_availability.get(fac_id)
+            weekly_cap, daily_caps = workload_limits(
+                fac, self.time_config, unavailable.unavailable_slots if unavailable else set()
+            )
+            external_weekly, external_daily = occupied_load(
+                self.preprocessor.external_faculty_blocks.get(fac_id, set())
+            )
+            weekly_terms = [s.duration * self.w[s.id, fac_id] for s in fac_sessions]
+            self.model.Add(external_weekly + sum(weekly_terms) <= weekly_cap)
+            for day in self.time_config.days:
+                terms = [
+                    s.duration * self.u[s.id, day, p, fac_id]
+                    for s in fac_sessions
+                    for p in range(self.time_config.periods_per_day)
+                    if (s.id, day, p, fac_id) in self.u
+                ]
+                self.model.Add(external_daily.get(day, 0) + sum(terms) <= daily_caps[day])
 
     def add_h6_h7_h8_shared_lab_allocation(self, allow_partial: bool = False):
         """

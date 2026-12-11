@@ -5,6 +5,7 @@ Guarantees zero information loss when converting from the database to the CP-SAT
 import json
 from typing import Dict, List, Optional, Set, Tuple
 from sqlalchemy.orm import Session
+from fastapi import HTTPException
 from backend.models import (
     AcademicYearModel,
     BatchModel,
@@ -44,12 +45,46 @@ class DatabaseAdapter:
     """Reads relational models from SQLAlchemy Session and constructs Optimizer domain objects."""
 
     @staticmethod
+    def replacement_timetable_ids(db, academic_term, academic_year_id, section_id, section_ids, exclude_id=None):
+        """Only exact publication scopes can be replaced without a publication redesign."""
+        replaceable = set()
+        owners = {}
+        published = db.query(TimetableModel).filter(
+            TimetableModel.is_published == True,
+            TimetableModel.academic_term == academic_term,
+        ).all()
+        for tt in published:
+            if tt.id == exclude_id:
+                continue
+            covered = {e.assignment.section_id for e in tt.entries}
+            if tt.section_id:
+                covered.add(tt.section_id)
+            elif tt.academic_year_id:
+                covered.update(s.id for s in db.query(SectionModel).filter(
+                    SectionModel.academic_year_id == tt.academic_year_id).all())
+            for sec in covered:
+                if sec in owners:
+                    raise HTTPException(409, f"Overlapping confirmed publication scopes for section {sec}: {owners[sec]}, {tt.id}. Publication redesign required; no commitments excluded.")
+                owners[sec] = tt.id
+            if not covered.intersection(section_ids):
+                continue
+            same_scope = (tt.section_id == section_id and (
+                section_id is not None or tt.academic_year_id == academic_year_id
+            ))
+            if not same_scope or not covered.issubset(section_ids):
+                raise HTTPException(409, f"Cannot replace scope overlapping confirmed timetable {tt.id}. Mixed section/combined publication requires publication redesign; existing commitments preserved.")
+            replaceable.add(tt.id)
+        return replaceable
+
+    @staticmethod
     def load_external_commitments(
         db: Session,
         academic_term: str,
         exclude_academic_year_id: Optional[str] = None,
         exclude_timetable_id: Optional[str] = None,
         exclude_section_ids: Optional[Set[str]] = None,
+        exclude_timetable_ids: Optional[Set[str]] = None,
+        time_config: Optional[TimeGridConfig] = None,
     ) -> Tuple[Dict[str, Set[Tuple[int, int]]], Dict[str, Set[Tuple[int, int]]]]:
         """
         Loads occupied (day, period) slots for faculty and shared laboratories from
@@ -68,12 +103,8 @@ class DatabaseAdapter:
 
         published_tts = tt_query.all()
         for tt in published_tts:
-            # Skip timetable for the exact branch or section being regenerated
-            if exclude_section_ids is not None and tt.section_id is not None and tt.section_id in exclude_section_ids:
+            if tt.id in (exclude_timetable_ids or set()):
                 continue
-            if exclude_section_ids is None and exclude_academic_year_id is not None and tt.academic_year_id == exclude_academic_year_id:
-                continue
-
             entries = db.query(TimetableEntryModel).filter(TimetableEntryModel.timetable_id == tt.id).all()
             for e in entries:
                 sec_id = e.assignment.section_id if e.assignment else None
@@ -84,6 +115,12 @@ class DatabaseAdapter:
                     if e.assignment.section.academic_year_id == exclude_academic_year_id:
                         continue
 
+                if time_config and tt.optimization_run:
+                    stored = json.loads(tt.optimization_run.config.time_grid_json)
+                    if (set(stored["days"]) != set(time_config.days)
+                            or stored["periods_per_day"] != time_config.periods_per_day
+                            or set(stored["break_periods"]) != time_config.break_periods):
+                        raise HTTPException(409, f"Confirmed timetable {tt.id} uses a different time grid; align college period coordinates before cumulative validation.")
                 fac_ids: List[str] = []
                 if getattr(e, "faculty_ids_json", None):
                     try:
@@ -96,8 +133,13 @@ class DatabaseAdapter:
                         fac_ids = [eff]
 
                 for p in range(e.start_period, e.start_period + e.duration):
-                    for fid in fac_ids:
-                        ext_faculty_blocks.setdefault(fid, set()).add((e.day, p))
+                    if time_config and (e.day not in time_config.days or p not in range(time_config.periods_per_day) or p in time_config.break_periods):
+                        raise HTTPException(409, f"Confirmed entry {e.id} occupies an invalid teaching period.")
+                    for fid in set(fac_ids):
+                        blocks = ext_faculty_blocks.setdefault(fid, set())
+                        if (e.day, p) in blocks:
+                            raise HTTPException(409, f"Confirmed faculty collision for {fid} at day {e.day} period {p}; resolve existing publication conflicts first.")
+                        blocks.add((e.day, p))
                     if e.laboratory_id:
                         ext_lab_blocks.setdefault(e.laboratory_id, set()).add((e.day, p))
 
@@ -112,6 +154,7 @@ class DatabaseAdapter:
         include_external_commitments: bool = False,
         exclude_timetable_id: Optional[str] = None,
         section_ids: Optional[List[str]] = None,
+        replace_existing_scope: bool = True,
     ) -> Dict:
         # 1. Departments
         dept_models = db.query(DepartmentModel).all()
@@ -251,23 +294,6 @@ class DatabaseAdapter:
             for a in asg_models
         ]
 
-        # 9b. External cross-branch / sequential cross-section commitments
-        ext_lab_blocks: Dict[str, Set[Tuple[int, int]]] = {}
-        ext_fac_blocks: Dict[str, Set[Tuple[int, int]]] = {}
-        if include_external_commitments and academic_term and (
-            section_ids is not None or academic_year_id is not None or exclude_timetable_id is not None
-        ):
-            ext_fac_blocks, ext_lab_blocks = DatabaseAdapter.load_external_commitments(
-                db=db,
-                academic_term=academic_term,
-                exclude_academic_year_id=academic_year_id,
-                exclude_timetable_id=exclude_timetable_id,
-                exclude_section_ids=set(section_ids) if section_ids is not None else None,
-            )
-            for fac_id, blocked_slots in ext_fac_blocks.items():
-                if fac_id in availability_dict:
-                    availability_dict[fac_id].unavailable_slots.update(blocked_slots)
-
         # 10. Time Configuration & Weights from DB if config_id exists
         time_config = TimeGridConfig(days=[0, 1, 2, 3, 4], periods_per_day=7, break_periods={3})
         weights = SoftConstraintWeights()
@@ -284,6 +310,22 @@ class DatabaseAdapter:
                 w_data = json.loads(cfg.weights_json)
                 weights = SoftConstraintWeights(**w_data)
 
+        # Confirmed teaching remains separate from configured unavailability.
+        ext_fac_blocks = {}
+        ext_lab_blocks = {}
+        replaceable = set()
+        if include_external_commitments and academic_term:
+            if replace_existing_scope:
+                replaceable = DatabaseAdapter.replacement_timetable_ids(
+                    db, academic_term, academic_year_id,
+                    section_ids[0] if section_ids is not None and len(section_ids) == 1 else None,
+                    scoped_section_ids, exclude_timetable_id,
+                )
+            ext_fac_blocks, ext_lab_blocks = DatabaseAdapter.load_external_commitments(
+                db, academic_term, exclude_timetable_id=exclude_timetable_id,
+                exclude_timetable_ids=replaceable, time_config=time_config,
+            )
+
         return {
             "time_config": time_config,
             "departments": departments,
@@ -298,6 +340,8 @@ class DatabaseAdapter:
             "assignments": assignments,
             "weights": weights,
             "external_lab_blocks": ext_lab_blocks,
+            "external_faculty_blocks": ext_fac_blocks,
+            "replaceable_timetable_ids": replaceable,
         }
 
     @staticmethod

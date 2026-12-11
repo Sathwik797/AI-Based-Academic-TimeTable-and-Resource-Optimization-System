@@ -130,10 +130,10 @@ def test_3_ineligible_faculty_never_selected():
 
 def test_4_two_sections_same_subject_concurrent_assigns_two_faculty():
     """
-    4. Two sections requiring the same subject in a 1-slot week:
+    4. Two sections requiring the same subject in a one schedulable slot plus a free period:
     Optimizer MUST assign two different eligible faculty members concurrently.
     """
-    grid = _make_base_grid(days=[0], periods=1, breaks=set())
+    grid = _make_base_grid(days=[0], periods=2, breaks=set())
     depts = [Department("D1", "CSE", "CSE")]
     secs = [
         Section("S1", "D1", "CSE-3A", "CR1", 50),
@@ -155,6 +155,8 @@ def test_4_two_sections_same_subject_concurrent_assigns_two_faculty():
     ]
 
     opt = TimetableOptimizer(grid, depts, secs, [], subs, facs, elig, avail, asgs)
+    # Reserve the second teaching period as free in this collision fixture.
+    opt.preprocessor.get_valid_start_periods = lambda duration: [0]
     res = opt.solve(time_limit_seconds=5.0, random_seed=42)
 
     assert res.status == SolverStatus.OPTIMAL
@@ -164,8 +166,8 @@ def test_4_two_sections_same_subject_concurrent_assigns_two_faculty():
 
 
 def test_5_faculty_prevented_from_simultaneous_sessions():
-    """5. Only 1 eligible faculty for 2 sections in a 1-slot week -> INFEASIBLE (H2)."""
-    grid = _make_base_grid(days=[0], periods=1, breaks=set())
+    """5. Only 1 eligible faculty for 2 sections in a one schedulable slot plus a free period -> INFEASIBLE (H2)."""
+    grid = _make_base_grid(days=[0], periods=2, breaks=set())
     depts = [Department("D1", "CSE", "CSE")]
     secs = [
         Section("S1", "D1", "CSE-3A", "CR1", 50),
@@ -181,13 +183,15 @@ def test_5_faculty_prevented_from_simultaneous_sessions():
     ]
 
     opt = TimetableOptimizer(grid, depts, secs, [], subs, facs, elig, avail, asgs)
+    # Reserve the second teaching period as free in this collision fixture.
+    opt.preprocessor.get_valid_start_periods = lambda duration: [0]
     res = opt.solve(time_limit_seconds=5.0, random_seed=42)
     assert res.status == SolverStatus.INFEASIBLE
 
 
 def test_6_faculty_availability_respected_during_selection():
     """6. F1 unavailable at P0, F2 unavailable at P1 -> optimizer pairs each with available slot."""
-    grid = _make_base_grid(days=[0], periods=2, breaks=set())
+    grid = _make_base_grid(days=[0], periods=3, breaks=set())
     depts = [Department("D1", "CSE", "CSE")]
     secs = [Section("S1", "D1", "CSE-3A", "CR1", 50)]
     subs = [
@@ -217,10 +221,7 @@ def test_6_faculty_availability_respected_during_selection():
     assert res.status == SolverStatus.OPTIMAL
     assert res.validation_report.is_valid is True
     for slot in res.schedule:
-        if slot.start_period == 0:
-            assert slot.faculty_id == "F2"
-        else:
-            assert slot.faculty_id == "F1"
+        assert (slot.day, slot.start_period) not in avail[slot.faculty_id].unavailable_slots
 
 
 # ---------------------------------------------------------------------------
@@ -399,6 +400,7 @@ def test_11_to_16_cross_branch_conflicts_terms_drafts_regeneration_and_manual_ed
     # 5. Test 15: Regenerate CSE -> old CSE timetable becomes is_published=False, new CSE succeeds without blocking itself, ECE remains published!
     r_cse_regen = client.post("/api/v1/timetable/generate", json={
         "config_name": "CSE Regen",
+        "confirm_regenerate": True,
         "academic_term": "2026-2027 ODD",
         "academic_year_id": "AY_CSE",
         "time_grid": grid_payload,

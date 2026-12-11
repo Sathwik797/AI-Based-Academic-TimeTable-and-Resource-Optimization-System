@@ -23,6 +23,7 @@ from optimizer.models import (
     TimeGridConfig,
 )
 from optimizer.preprocessor import DataPreprocessor
+from optimizer.workload import occupied_load, workload_limits
 
 
 class DiagnosticCategory(str, Enum):
@@ -256,20 +257,15 @@ class InfeasibilityDiagnoser:
             fac_obj = self.faculty.get(fac_id)
             unavail = self.faculty_availability.get(fac_id)
             unavail_set = unavail.unavailable_slots if unavail else set()
-            min_free = fac_obj.min_daily_free_periods if fac_obj else 1
-            max_daily = fac_obj.max_daily_periods if fac_obj else None
-            max_weekly = fac_obj.max_weekly_periods if fac_obj else None
-
-            # Effective weekly teachable capacity considering breaks, availability, daily cap, and min free period
-            effective_cap = 0
-            for d in self.time_config.days:
-                avail_nb = sum(1 for p in non_break_periods if (d, p) not in unavail_set)
-                day_cap = max(0, avail_nb - min_free) if min_free > 0 else avail_nb
-                if max_daily is not None:
-                    day_cap = min(day_cap, max_daily)
-                effective_cap += day_cap
-            if max_weekly is not None:
-                effective_cap = min(effective_cap, max_weekly)
+            fac_obj = fac_obj or Faculty(fac_id, fac_id, "")
+            min_free = max(1, fac_obj.min_daily_free_periods)
+            max_daily = fac_obj.max_daily_periods
+            max_weekly, daily_caps = workload_limits(fac_obj, self.time_config, unavail_set)
+            external_weekly, external_daily = occupied_load(self.preprocessor.external_faculty_blocks.get(fac_id, set()))
+            effective_cap = min(
+                max(0, max_weekly - external_weekly),
+                sum(max(0, cap - external_daily.get(day, 0)) for day, cap in daily_caps.items()),
+            )
 
             if req_load > effective_cap:
                 fac_name = fac_obj.name if fac_obj else fac_id
@@ -293,6 +289,7 @@ class InfeasibilityDiagnoser:
                             "max_weekly_periods": max_weekly,
                             "min_daily_free_periods": min_free,
                             "unavailable_slots_count": len(unavail_set),
+                            "confirmed_weekly_periods": external_weekly,
                         },
                         suggested_actions=[
                             f"Unpin '{fac_name}' so CP-SAT can select another eligible faculty, relax availability restrictions, or adjust workload caps."
@@ -416,7 +413,9 @@ class InfeasibilityDiagnoser:
             fac_obj = self.faculty.get(fac_id)
             fac_name = fac_obj.name if fac_obj else fac_id
             unavail_obj = self.faculty_availability.get(fac_id)
-            unavail_set = unavail_obj.unavailable_slots if unavail_obj else set()
+            configured_unavailable = unavail_obj.unavailable_slots if unavail_obj else set()
+            external = self.preprocessor.external_faculty_blocks.get(fac_id, set())
+            unavail_set = configured_unavailable | external
 
             if unavail_set:
                 a_avail = diag_model.NewBoolVar(f"assume_avail_{fac_id}")
@@ -435,35 +434,24 @@ class InfeasibilityDiagnoser:
                                 if (s.id, d, p, fac_id) in hb.u:
                                     diag_model.Add(hb.u[s.id, d, p, fac_id] == 0).OnlyEnforceIf(a_avail)
 
-            # Guarded Workload Limits (daily, weekly, min_free)
-            max_daily = fac_obj.max_daily_periods if fac_obj else None
-            max_weekly = fac_obj.max_weekly_periods if fac_obj else None
-            min_free = fac_obj.min_daily_free_periods if fac_obj else 1
-            if max_daily is not None or max_weekly is not None or min_free > 0:
-                a_wk = diag_model.NewBoolVar(f"assume_workload_{fac_id}")
-                assumptions.append(a_wk)
-                assumption_meta[a_wk.Index()] = (
-                    DiagnosticCategory.FACULTY_WORKLOAD,
-                    f"Faculty '{fac_name}' workload limits (max_daily={max_daily}, max_weekly={max_weekly}, min_free={min_free}) cannot be satisfied.",
-                    {"faculty_ids": [fac_id]},
-                )
-                if max_weekly is not None:
-                    w_terms = [s.duration * hb.w[s.id, fac_id] for s in self.sessions if (s.id, fac_id) in hb.w]
-                    if w_terms:
-                        diag_model.Add(sum(w_terms) <= max_weekly).OnlyEnforceIf(a_wk)
-                for d in self.time_config.days:
-                    d_terms = [
-                        s.duration * hb.u[s.id, d, p, fac_id]
-                        for s in self.sessions
-                        for p in range(self.time_config.periods_per_day)
-                        if (s.id, d, p, fac_id) in hb.u
-                    ]
-                    if d_terms:
-                        if max_daily is not None:
-                            diag_model.Add(sum(d_terms) <= max_daily).OnlyEnforceIf(a_wk)
-                        if min_free > 0:
-                            avail_nb = sum(1 for p in non_break_periods if (d, p) not in unavail_set)
-                            diag_model.Add(sum(d_terms) <= max(0, avail_nb - min_free)).OnlyEnforceIf(a_wk)
+            # Same cumulative arithmetic as the main model and validator.
+            fac = fac_obj or Faculty(fac_id, fac_id, "")
+            weekly_cap, daily_caps = workload_limits(fac, self.time_config, configured_unavailable)
+            external_weekly, external_daily = occupied_load(external)
+            a_wk = diag_model.NewBoolVar(f"assume_workload_{fac_id}")
+            assumptions.append(a_wk)
+            assumption_meta[a_wk.Index()] = (
+                DiagnosticCategory.FACULTY_WORKLOAD,
+                f"Faculty '{fac_name}' cumulative workload limits (weekly={weekly_cap}, confirmed={external_weekly}, at least one free period/day) cannot be satisfied.",
+                {"faculty_ids": [fac_id]},
+            )
+            w_terms = [s.duration * hb.w[s.id, fac_id] for s in self.sessions if (s.id, fac_id) in hb.w]
+            diag_model.Add(external_weekly + sum(w_terms) <= weekly_cap).OnlyEnforceIf(a_wk)
+            for day, cap in daily_caps.items():
+                terms = [s.duration * hb.u[s.id, day, p, fac_id]
+                         for s in self.sessions for p in range(self.time_config.periods_per_day)
+                         if (s.id, day, p, fac_id) in hb.u]
+                diag_model.Add(external_daily.get(day, 0) + sum(terms) <= cap).OnlyEnforceIf(a_wk)
 
         # Guarded Shared Lab Non-Overlap & External Lab Blocks
         for lab in self.laboratories.values():

@@ -43,6 +43,18 @@ class GeneratorService:
         resolved_term = GeneratorService._resolve_academic_term(db, req)
         generation_mode = "sequential_section" if req.section_id else "joint"
 
+        if req.academic_year_id:
+            year = db.get(AcademicYearModel, req.academic_year_id)
+            if not year:
+                raise HTTPException(404, "Selected academic year does not exist.")
+            if year.academic_term != resolved_term:
+                raise HTTPException(400, "Academic term does not match the selected academic year.")
+        if req.section_id:
+            selected = db.get(SectionModel, req.section_id)
+            if selected and (selected.academic_year.academic_term != resolved_term or (
+                    req.academic_year_id and selected.academic_year_id != req.academic_year_id)):
+                raise HTTPException(400, "Section, academic year and term must describe the same generation scope.")
+
         if req.section_id:
             sec = db.query(SectionModel).filter(SectionModel.id == req.section_id).first()
             if not sec:
@@ -78,7 +90,7 @@ class GeneratorService:
         inputs = DatabaseAdapter.load_optimizer_inputs(
             db,
             config_id=config_id,
-            academic_term=resolved_term if (req.academic_year_id is not None or req.section_id is not None) else req.academic_term,
+            academic_term=resolved_term,
             academic_year_id=req.academic_year_id,
             include_external_commitments=True,
             section_ids=[req.section_id] if req.section_id else None,
@@ -122,6 +134,7 @@ class GeneratorService:
             assignments=inputs["assignments"],
             weights=inputs["weights"],
             external_lab_blocks=inputs["external_lab_blocks"],
+            external_faculty_blocks=inputs["external_faculty_blocks"],
             allocate_lab_rooms=req.allocate_lab_rooms,
         )
 
@@ -210,28 +223,6 @@ class GeneratorService:
         timetable_id = None
         if opt_result.status in (SolverStatus.OPTIMAL, SolverStatus.FEASIBLE) and opt_result.validation_report and opt_result.validation_report.is_valid:
             with serialized_write_transaction(db):
-                # Re-verify against latest external commitments inside serialized lock
-                if req.publish:
-                    ext_fac, ext_lab = DatabaseAdapter.load_external_commitments(
-                        db,
-                        academic_term=resolved_term,
-                        exclude_academic_year_id=req.academic_year_id,
-                        exclude_section_ids={req.section_id} if req.section_id else None,
-                    )
-                    for slot in opt_result.schedule:
-                        for p in slot.periods:
-                            for fid in (slot.faculty_ids or ((slot.faculty_id,) if slot.faculty_id else ())):
-                                if (slot.day, p) in ext_fac.get(fid, set()):
-                                    raise HTTPException(
-                                        status_code=status.HTTP_409_CONFLICT,
-                                        detail=f"Concurrent publish conflict: faculty '{fid}' committed at day {slot.day} period {p}.",
-                                    )
-                            if req.allocate_lab_rooms and slot.lab_id and (slot.day, p) in ext_lab.get(slot.lab_id, set()):
-                                raise HTTPException(
-                                    status_code=status.HTTP_409_CONFLICT,
-                                    detail=f"Concurrent publish conflict: lab '{slot.lab_id}' committed at day {slot.day} period {p}.",
-                                )
-
                 tt = DatabaseAdapter.save_timetable(
                     db=db,
                     run_id=run_id,
@@ -239,9 +230,12 @@ class GeneratorService:
                     schedule=opt_result.schedule,
                     academic_year_id=req.academic_year_id,
                     section_id=req.section_id,
-                    publish=req.publish,
+                    publish=False,
                     commit=False,
                 )
+                db.flush()
+                if req.publish:
+                    GeneratorService._publish_timetable(db, tt.id, req.confirm_regenerate)
                 timetable_id = tt.id
 
         return GenerationResponse(
@@ -262,56 +256,25 @@ class GeneratorService:
     @staticmethod
     def publish_timetable(db: Session, timetable_id: str, confirm_regenerate: bool = False) -> Dict:
         with serialized_write_transaction(db):
-            tt = db.query(TimetableModel).filter(TimetableModel.id == timetable_id).first()
-            if not tt:
-                raise HTTPException(status_code=404, detail=f"Timetable '{timetable_id}' not found.")
+            return GeneratorService._publish_timetable(db, timetable_id, confirm_regenerate)
 
-            prior_q = db.query(TimetableModel).filter(
-                TimetableModel.is_published == True,
-                TimetableModel.academic_term == tt.academic_term,
-                TimetableModel.id != tt.id,
-            )
-            if tt.section_id is not None:
-                prior_q = prior_q.filter(TimetableModel.section_id == tt.section_id)
-            else:
-                prior_q = prior_q.filter(TimetableModel.section_id.is_(None))
-                if tt.academic_year_id is not None:
-                    prior_q = prior_q.filter(TimetableModel.academic_year_id == tt.academic_year_id)
+    @staticmethod
+    def _publish_timetable(db: Session, timetable_id: str, confirm_regenerate: bool = False) -> Dict:
+        # Caller holds the same write lock used by manual edits.
+        from backend.services.timetable_service import TimetableService
 
-            existing_pub = prior_q.first()
-            if existing_pub and not confirm_regenerate:
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail=f"Active published timetable '{existing_pub.id}' already exists for this scope. Pass confirm_regenerate=True to replace it.",
-                )
-
-            ext_fac, ext_lab = DatabaseAdapter.load_external_commitments(
-                db,
-                academic_term=tt.academic_term,
-                exclude_academic_year_id=tt.academic_year_id if tt.section_id is None else None,
-                exclude_timetable_id=tt.id,
-                exclude_section_ids={tt.section_id} if tt.section_id else None,
-            )
-            entries = db.query(TimetableEntryModel).filter(TimetableEntryModel.timetable_id == tt.id).all()
-            for e in entries:
-                fac_ids = json.loads(e.faculty_ids_json or "[]") if getattr(e, "faculty_ids_json", None) else []
-                if not fac_ids and e.faculty_id:
-                    fac_ids = [e.faculty_id]
-                for p in range(e.start_period, e.start_period + e.duration):
-                    for fid in fac_ids:
-                        if (e.day, p) in ext_fac.get(fid, set()):
-                            raise HTTPException(
-                                status_code=status.HTTP_409_CONFLICT,
-                                detail=f"Cannot publish '{tt.id}': faculty '{fid}' conflicts with published commitment on day {e.day} period {p}.",
-                            )
-                    if e.laboratory_id and (e.day, p) in ext_lab.get(e.laboratory_id, set()):
-                        raise HTTPException(
-                            status_code=status.HTTP_409_CONFLICT,
-                            detail=f"Cannot publish '{tt.id}': lab '{e.laboratory_id}' conflicts on day {e.day} period {p}.",
-                        )
-
-            for old_tt in prior_q.all():
-                old_tt.is_published = False
-            tt.is_published = True
-            return {"timetable_id": tt.id, "is_published": True, "section_id": tt.section_id}
-
+        tt = db.query(TimetableModel).filter(TimetableModel.id == timetable_id).first()
+        if not tt:
+            raise HTTPException(404, f"Timetable '{timetable_id}' not found.")
+        report, replaceable = TimetableService.validate_persisted_timetable(
+            db, tt, replace_existing_scope=True,
+        )
+        if replaceable and not confirm_regenerate:
+            raise HTTPException(409, "Active published timetable exists for this scope. Pass confirm_regenerate=True to replace it.")
+        if not report.is_valid:
+            raise HTTPException(409, {"message": "Confirmation rejected: hard constraints violated.",
+                                      "conflict_details": report.violation_details})
+        for previous in db.query(TimetableModel).filter(TimetableModel.id.in_(replaceable)).all():
+            previous.is_published = False
+        tt.is_published = True
+        return {"timetable_id": tt.id, "is_published": True, "section_id": tt.section_id}

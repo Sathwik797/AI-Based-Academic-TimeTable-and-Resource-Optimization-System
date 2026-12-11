@@ -406,7 +406,7 @@ def test_parallel_batch_practicals_and_capacity():
     from optimizer.models import Batch, Classroom, Department, Faculty, Section
     from optimizer.validator import ScheduledSlot, TimetableValidator
 
-    grid = TimeGridConfig(days=[0], periods_per_day=2, break_periods=set())
+    grid = TimeGridConfig(days=[0], periods_per_day=4, break_periods={2})
     depts = [Department(id="D1", name="CSE", code="CSE")]
     sec = Section(id="S1", department_id="D1", name="CSE-3A", fixed_classroom_id="CR1", student_count=60)
     batches = [
