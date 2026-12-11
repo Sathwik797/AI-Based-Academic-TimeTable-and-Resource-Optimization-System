@@ -414,8 +414,14 @@ def test_11_to_16_cross_branch_conflicts_terms_drafts_regeneration_and_manual_ed
     new_cse = db.query(TimetableModel).filter(TimetableModel.id == r_cse_regen.json()["timetable_id"]).first()
     ece_tt = db.query(TimetableModel).filter(TimetableModel.id == ece_data["timetable_id"]).first()
     assert old_cse.is_published is False
-    assert new_cse.is_published is True
-    assert ece_tt.is_published is True
+    # Combined candidates are history; their section records own confirmation.
+    assert new_cse.is_published is False
+    assert ece_tt.is_published is False
+    active_cse = db.query(TimetableModel).filter_by(section_id="SEC_CSE", is_published=True).all()
+    active_ece = db.query(TimetableModel).filter_by(section_id="SEC_ECE", is_published=True).all()
+    assert len(active_cse) == len(active_ece) == 1
+    assert active_cse[0].run_id == new_cse.run_id
+    assert active_ece[0].run_id == ece_tt.run_id
     db.close()
 
     # 6. Test 13: Different academic term (2026-2027 EVEN) is NOT blocked by 2026-2027 ODD!

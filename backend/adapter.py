@@ -45,8 +45,24 @@ class DatabaseAdapter:
     """Reads relational models from SQLAlchemy Session and constructs Optimizer domain objects."""
 
     @staticmethod
+    def timetable_section_ids(tt):
+        """Frozen generated scope; legacy combined records fall back to actual entries.
+
+        Never infer historical scope from today's academic-year membership.
+        """
+        actual = {e.assignment.section_id for e in tt.entries}
+        if tt.section_id:
+            scope = {tt.section_id}
+        else:
+            payload = json.loads(tt.optimization_run.validation_report_json or "{}")
+            scope = set(payload.get("section_ids", actual))
+        if not scope or not actual.issubset(scope):
+            raise HTTPException(409, f"Timetable {tt.id} has missing or inconsistent section scope; confirmation requires an explicit generation scope.")
+        return scope
+
+    @staticmethod
     def replacement_timetable_ids(db, academic_term, academic_year_id, section_id, section_ids, exclude_id=None):
-        """Only exact publication scopes can be replaced without a publication redesign."""
+        """Find overlapping records, but exclude teaching only by selected section."""
         replaceable = set()
         owners = {}
         published = db.query(TimetableModel).filter(
@@ -54,26 +70,13 @@ class DatabaseAdapter:
             TimetableModel.academic_term == academic_term,
         ).all()
         for tt in published:
-            if tt.id == exclude_id:
-                continue
-            covered = {e.assignment.section_id for e in tt.entries}
-            if tt.section_id:
-                covered.add(tt.section_id)
-            elif tt.academic_year_id:
-                covered.update(s.id for s in db.query(SectionModel).filter(
-                    SectionModel.academic_year_id == tt.academic_year_id).all())
+            covered = DatabaseAdapter.timetable_section_ids(tt)
             for sec in covered:
                 if sec in owners:
-                    raise HTTPException(409, f"Overlapping confirmed publication scopes for section {sec}: {owners[sec]}, {tt.id}. Publication redesign required; no commitments excluded.")
+                    raise HTTPException(409, f"Duplicate active confirmations for section {sec}: {owners[sec]}, {tt.id}. Existing confirmations must be reconciled explicitly.")
                 owners[sec] = tt.id
-            if not covered.intersection(section_ids):
-                continue
-            same_scope = (tt.section_id == section_id and (
-                section_id is not None or tt.academic_year_id == academic_year_id
-            ))
-            if not same_scope or not covered.issubset(section_ids):
-                raise HTTPException(409, f"Cannot replace scope overlapping confirmed timetable {tt.id}. Mixed section/combined publication requires publication redesign; existing commitments preserved.")
-            replaceable.add(tt.id)
+            if tt.id != exclude_id and covered.intersection(section_ids):
+                replaceable.add(tt.id)
         return replaceable
 
     @staticmethod
@@ -323,7 +326,8 @@ class DatabaseAdapter:
                 )
             ext_fac_blocks, ext_lab_blocks = DatabaseAdapter.load_external_commitments(
                 db, academic_term, exclude_timetable_id=exclude_timetable_id,
-                exclude_timetable_ids=replaceable, time_config=time_config,
+                exclude_section_ids=scoped_section_ids if replace_existing_scope else None,
+                time_config=time_config,
             )
 
         return {
@@ -352,29 +356,12 @@ class DatabaseAdapter:
         schedule: List[ScheduledSlot],
         academic_year_id: Optional[str] = None,
         section_id: Optional[str] = None,
-        publish: bool = True,
+        publish: bool = False,
         commit: bool = True,
     ) -> TimetableModel:
-        """
-        Persists the generated schedule matrix into Timetable and TimetableEntry rows.
-        When publish=True, atomically supersedes prior published timetables for the exact
-        (academic_term, academic_year_id, section_id) scope without disturbing other branches/sections.
-        """
+        """Persist a draft. Confirmation belongs to the serialized, validating service."""
         if publish:
-            prior_query = db.query(TimetableModel).filter(
-                TimetableModel.is_published == True,
-                TimetableModel.academic_term == academic_term,
-            )
-            if section_id is not None:
-                prior_query = prior_query.filter(TimetableModel.section_id == section_id)
-            else:
-                prior_query = prior_query.filter(TimetableModel.section_id.is_(None))
-                if academic_year_id is not None:
-                    prior_query = prior_query.filter(TimetableModel.academic_year_id == academic_year_id)
-                else:
-                    prior_query = prior_query.filter(TimetableModel.academic_year_id.is_(None))
-            for old_tt in prior_query.all():
-                old_tt.is_published = False
+            raise ValueError("Save a draft, then use GeneratorService.publish_timetable for validated section-level confirmation.")
 
         timetable_id = f"TT_{run_id}"
         tt = TimetableModel(

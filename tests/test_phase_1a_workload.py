@@ -245,16 +245,19 @@ def test_confirmation_prevents_theory_practical_collision_across_scopes(college,
     assert "H4" in response.text
 
 
-def test_mixed_publication_scope_reports_dependency_and_preserves_entries(college):
+def test_mixed_publication_scope_replaces_one_section_and_preserves_entries(college):
     sessions, client = college
     with sessions() as db:
         timetable(db, "COMBINED", {"S1": [(0,0,1)], "S2": [(0,1,1)]}, combined_year="Y1")
     response = generate(client, "S1", confirm_regenerate=True)
-    assert response.status_code == 409
-    assert "publication redesign" in response.text.lower()
+    assert response.status_code == 200, response.text
     with sessions() as db:
-        assert db.get(TimetableModel, "COMBINED").is_published
+        assert not db.get(TimetableModel, "COMBINED").is_published
         assert db.query(TimetableEntryModel).filter_by(timetable_id="COMBINED").count() == 2
+        active = db.query(TimetableModel).filter_by(is_published=True).all()
+        assert sorted(t.section_id for t in active) == ["S1", "S2"]
+        preserved = next(t for t in active if t.section_id == "S2")
+        assert [(e.day, e.start_period) for e in preserved.entries] == [(0, 1)]
 
 
 def test_confirm_valid_draft_and_manual_move_below_24(college):

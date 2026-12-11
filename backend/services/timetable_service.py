@@ -293,7 +293,7 @@ class TimetableService:
             academic_year_id=tt.academic_year_id if tt else None,
             include_external_commitments=True,
             exclude_timetable_id=tt.id if tt else None,
-            section_ids=[tt.section_id] if (tt and tt.section_id) else None,
+            section_ids=sorted(DatabaseAdapter.timetable_section_ids(tt)),
             replace_existing_scope=replace_existing_scope,
         )
 

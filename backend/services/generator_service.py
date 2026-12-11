@@ -2,6 +2,7 @@
 Service orchestrating CP-SAT timetable generation, validation, and database persistence.
 """
 import json
+import hashlib
 import uuid
 from datetime import datetime
 from typing import Dict
@@ -204,6 +205,10 @@ class GeneratorService:
             "diagnosis_report": diag_dict,
         }
 
+        # Freeze precisely the sections selected at solve time, including sections
+        # with no scheduled entries in a partial result.
+        run_payload["section_ids"] = sorted(section.id for section in inputs["sections"])
+
         # 5. Record OptimizationRun
         run_record = OptimizationRunModel(
             id=run_id,
@@ -274,7 +279,61 @@ class GeneratorService:
         if not report.is_valid:
             raise HTTPException(409, {"message": "Confirmation rejected: hard constraints violated.",
                                       "conflict_details": report.violation_details})
+        scope = DatabaseAdapter.timetable_section_ids(tt)
+        if tt.section_id is None:
+            existing = [db.get(TimetableModel, GeneratorService._section_timetable_id(tt.id, sec)) for sec in sorted(scope)]
+            if any(existing):
+                if all(row is not None and row.is_published for row in existing):
+                    return {"timetable_id": tt.id, "is_published": True, "section_id": None,
+                            "confirmed_timetable_ids": [row.id for row in existing]}
+                raise HTTPException(409, "This combined candidate was already confirmed and subsequently replaced. Generate a new draft; historical section records are preserved.")
+
+        # Each affected legacy combined record is retained as history. Copy only
+        # its unaffected sections before retiring its all-or-nothing active flag.
         for previous in db.query(TimetableModel).filter(TimetableModel.id.in_(replaceable)).all():
+            for sec in sorted(DatabaseAdapter.timetable_section_ids(previous) - scope):
+                GeneratorService._confirm_section_copy(db, previous, sec)
             previous.is_published = False
-        tt.is_published = True
-        return {"timetable_id": tt.id, "is_published": True, "section_id": tt.section_id}
+
+        if tt.section_id:
+            tt.is_published = True
+            confirmed_ids = [tt.id]
+        else:
+            confirmed_ids = [GeneratorService._confirm_section_copy(db, tt, sec).id for sec in sorted(scope)]
+            tt.is_published = False  # Combined candidate retained as immutable history.
+        db.flush()
+        # Verify the active-owner invariant inside the same transaction.
+        DatabaseAdapter.replacement_timetable_ids(db, tt.academic_term, None, None, set())
+        return {"timetable_id": tt.id, "is_published": True, "section_id": tt.section_id,
+                "confirmed_timetable_ids": confirmed_ids}
+
+    @staticmethod
+    def _section_timetable_id(source_id, section_id):
+        digest = hashlib.sha256(f"{source_id}\0{section_id}".encode()).hexdigest()[:40]
+        return f"TT_SECTION_{digest}"
+
+    @staticmethod
+    def _confirm_section_copy(db, source, section_id):
+        """Reuse existing run/section relationships; never move or delete historical entries."""
+        identity = GeneratorService._section_timetable_id(source.id, section_id)
+        if db.get(TimetableModel, identity) is not None:
+            raise HTTPException(409, "Historical section confirmation already exists; generate a new candidate.")
+        section = db.get(SectionModel, section_id)
+        if section is None or section.academic_year.academic_term != source.academic_term:
+            raise HTTPException(409, "Candidate section no longer belongs to the recorded academic term.")
+        result = TimetableModel(id=identity, run_id=source.run_id, academic_term=source.academic_term,
+                               academic_year_id=section.academic_year_id, section_id=section_id,
+                               is_published=True)
+        db.add(result)
+        for index, entry in enumerate(source.entries):
+            if entry.assignment.section_id != section_id:
+                continue
+            db.add(TimetableEntryModel(
+                id=f"{identity}_E{index}", timetable_id=identity,
+                assignment_id=entry.assignment_id, faculty_id=entry.faculty_id,
+                session_id=entry.session_id, session_index=entry.session_index,
+                faculty_ids_json=entry.faculty_ids_json, snapshot_json=entry.snapshot_json,
+                day=entry.day, start_period=entry.start_period, duration=entry.duration,
+                classroom_id=entry.classroom_id, laboratory_id=entry.laboratory_id,
+            ))
+        return result
