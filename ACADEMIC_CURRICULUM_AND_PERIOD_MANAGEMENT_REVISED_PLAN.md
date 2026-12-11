@@ -1,10 +1,10 @@
 # Academic Curriculum & Weekly Period Management — Revised Implementation Plan
 
 **Date:** 2026-12-10  
-**Status:** **Approved in Principle — Waiting for P0 Integrated Acceptance Gate Completion & Explicit Authorization Before CP-1**  
+**Status:** Historical reference only. The finalized project requirements and approved Phase 1A instructions in the project conversation supersede this plan.
 **Approved Architecture:** **Approach C — Hybrid Architecture** (retaining `SubjectModel` and `CourseAssignmentModel`, introducing `CurriculumModel` & `CurriculumSubjectModel` templates).  
 **Approved Implementation Order:** `P0 completion → CP-1 → CP-2 → CP-3 → P2 → CP-4 → P3 → P4 → P5 → P6 → P7`  
-**Supersedes:** [ACADEMIC_CURRICULUM_AND_PERIOD_MANAGEMENT_IMPLEMENTATION_PLAN.md](file:///c:/Users/HP%20440%20G8/Desktop/Final_year_project/ACADEMIC_CURRICULUM_AND_PERIOD_MANAGEMENT_IMPLEMENTATION_PLAN.md)
+**Earlier version:** Available in Git history; removed from the working tree during documentation cleanup.
 
 ---
 
